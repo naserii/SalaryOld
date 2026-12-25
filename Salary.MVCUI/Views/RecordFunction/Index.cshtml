@@ -1,0 +1,250 @@
+﻿@model List<Salary.Model.RecordFunction>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+@section PageTitle{
+    <h1>
+        ثبت کارکرد
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">محاسبات حقوق</a></li>
+        <li class="active">ثبت کارکرد</li>
+    </ol>
+}
+<div class="col-lg-12 k-rtl">
+    @Html.Partial("_RecordFunctionFilter")
+
+    @(Html.Kendo().Grid<Salary.Model.RecordFunction>().Name("grid").DataSource(dataSource => dataSource.Ajax()
+            .Model(model => { model.Id(q => q.ID); })
+            .Read(read => read.Action("GetList", "RecordFunction").Data("additionalInfo"))
+            .Create(create => create.Action("Create", "RecordFunction"))
+            .Update(up => up.Action("Update", "RecordFunction"))
+            .Destroy(destroy => destroy.Action("Destroy", "RecordFunction"))
+            .Events(events => events.RequestEnd("OnRequestEnd")))
+    .Events(ev => ev.DataBound("OnDataBound"))
+    .Events(e => e.Save("OnSave"))
+    .Events(e => e.Edit("OnEdit"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+        columns.Bound(q => q.ID).Width(200).Hidden(true);
+        columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(200);
+        columns.Template(t => { }).ClientTemplate("#= GetRoles(PersonnelID) #").Width(300).Title("سازمان | واحد | سمت");
+        columns.ForeignKey(q => q.FunctionalFactorID, (System.Collections.IEnumerable)ViewData["FunctionalFactor"], "ID", "Title").Width(200);
+        columns.Bound(q => q.Year).Width(200);
+        columns.Bound(q => q.Month).Width(200);
+        columns.Bound(q => q.Number).Width(200);
+        columns.Bound(q => q.Hour).Width(200);
+        columns.Bound(q => q.Min).Width(200);
+
+
+        columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width("20%")
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("RecordFunction", "Update"))
+            .Hidden(!PermissionsUtility.UserHasPermission("RecordFunction", "Update"));
+
+        columns.Command(c => c.Custom("حذف").Click("openWindow")).Width("20%").Title("حذف")
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("RecordFunction", "Destroy"))
+            .Hidden(!PermissionsUtility.UserHasPermission("RecordFunction", "Destroy"));
+    })
+            //.ColumnMenu(menu => menu.Columns(true).Sortable(false))
+            .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("RecordFunction", "Create") })) // The "create" command adds new data item
+            .ToolBar(toobar => toobar.Custom().Text("<span class='k-icon k-i-excel'></span> خروجی اکسل")
+                .Action("Index", "ExcelExport", new RouteValueDictionary { { "ObjectName", "RecordFunction" }, { "System", "Salary" } }).HtmlAttributes(new { }))
+  //.ToolBar(tools => tools.Excel().Text("خروجی اکسل"))
+  //.Excel(excel => excel.AllPages(true))
+
+  .Editable(ed => ed.Mode(GridEditMode.PopUp).DisplayDeleteConfirmation(false)
+
+            .Window(wde => wde.Title("").HtmlAttributes(new { style = "direction='rtl'" })).TemplateName("UpdateRecordFunction"))
+
+            .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+
+</div>
+
+<div id="modalWindow" style="direction: rtl; display: none" class="k-rtl">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red">خیر</button>
+</div>
+
+@section PageScripts{
+
+    <script>
+        var wnd;
+        $(document).ready(function () {
+            wnd = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+        });
+
+
+        function openWindow(e) {
+            e.preventDefault();
+
+            var grid = this;
+            var row = $(e.currentTarget).closest("tr");
+            wnd.center().open();
+
+            $("#yes").click(function () {
+                grid.removeRow(row);
+                wnd.close();
+            });
+
+            $("#no").click(function () {
+                wnd.close();
+            });
+        }
+
+
+        // ردیف گرید GridRowNumber
+        var GridRowNumber = 1;
+
+        function OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function OnRequestEnd(e) {
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                GetData();
+            }
+        }
+        function OnSave(e) {
+            var PID = $("#PersonnelID").data("kendoDropDownList").dataItem().Value;
+            var Y = $("#Year").data("kendoDropDownList").text();
+            var M = $("#Month").data("kendoDropDownList").text();
+
+            e.model.PersonnelID = PID;
+            e.model.Year = Y;
+            e.model.Month = M;
+
+        }
+        function OnEdit(e) {
+            if (e.model.isNew() == false) {
+                GetFunctionalFactorType(e.model.FunctionalFactorID);
+            }
+        }
+
+        function additionalInfo() {
+            return {
+                PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+                Year: $("#Year").data("kendoDropDownList").text(),
+                Month: $("#Month").data("kendoDropDownList").text()
+            }
+        }
+
+        function GetData() {
+            var grid = $('#grid').data('kendoGrid');
+            grid.dataSource.read();
+        }
+
+        function GetRoles(ID) {
+            var jqxhr = $.ajax({ url: "/Personnels/GetPersonnelRoles/0?PersonnelID=" + ID, async: false, cache: false, contentType: false, processData: false, type: 'POST' });
+            return jqxhr.responseText;
+        }
+
+
+        function GetFunctionalFactorType(FFID) {
+            var jqxhr = $.ajax({
+                url: '/FunctionalFactor/GetFunctionFactorByID/0?FunctionalFactorID=' + FFID,
+                type: 'POST'
+            }).always(function (result) {
+                if (result == "1") {
+                    $("#NumberDiv").css("display", "none");
+                    $("#HourDiv").css("display", "block");
+                    $("#MinDiv").css("display", "block");
+                }
+                else if (result == "2") {
+                    $("#NumberDiv").css("display", "block");
+                    $("#HourDiv").css("display", "none");
+                    $("#MinDiv").css("display", "none");
+                }
+            });
+        }
+
+        function FunctionalFactorID_OnChange() {
+            var FFID = $("#FunctionalFactorID").data("kendoDropDownList").value();
+            GetFunctionalFactorType(FFID);
+        }
+
+    </script>
+
+}

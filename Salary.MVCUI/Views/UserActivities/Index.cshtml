@@ -1,0 +1,186 @@
+﻿@model List<Salary.Model.DBLogs>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        سوابق کاربران
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">مدیریت کاربران</a></li>
+        <li class="active">سوابق کاربران</li>
+    </ol>
+}
+
+
+<div class="col-lg-12 k-rtl">
+
+    <div class="col-md-2 text-left">
+        کاربر :
+    </div>
+    <div class="col-md-4">
+        @(Html.Kendo().DropDownList()
+            .Name("UserID")
+            .Filter(FilterType.Contains)
+            .DataTextField("UserName")
+            .DataValueField("ID")
+            .OptionLabel("انتخاب کاربر")
+            .DataSource(source => { source.Read(read => { read.Action("GetList2", "User"); }); })
+        )
+    </div>
+    <div class="col-md-2 text-left">
+        فرم :
+    </div>
+    <div class="col-md-4">
+        @(Html.Kendo().DropDownList()
+            .Name("TableName")
+            .Filter(FilterType.Contains)
+            .DataTextField("TableNameFA")
+            .DataValueField("TableNameEN")
+            .OptionLabel("انتخاب فرم")
+            .DataSource(source => { source.Read(read => { read.Action("GetListOfTables", "UserActivities"); }); })
+        )
+    </div>
+    <div class="clearfix">
+    </div>
+    <br />
+    <div class="col-md-2 text-left">
+        تاریخ شروع :
+    </div>
+    <div class="col-md-4">
+        @Html.Kendo().DatePicker().Name("BeginDate").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    </div>
+    <div class="col-md-2 text-left">
+        تاریخ پایان :
+    </div>
+    <div class="col-md-4">
+        @Html.Kendo().DatePicker().Name("EndDate").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    </div>
+    <div class="clearfix">
+    </div>
+    <br />
+    @*<div class="col-md-2 text-left">
+        شناسه رکورد :
+    </div>
+    <div class="col-md-4">
+        @Html.Kendo().NumericTextBox().Name("RecordID").Min(1).Format("n0").HtmlAttributes(new { style = "" })
+    </div>*@
+    <div class="" style="width:200px; margin: 0 auto; ">
+        <input type="button" onclick="GetReport()" value="مشاهده لیست سوابق کاربر" class="btn btn-default btn-block" />
+        <br />
+    </div>
+
+    <div class="k-rtl">
+        @(Html.Kendo().TreeList<Salary.Model.DBLogs>().Name("treelist").Columns(columns =>
+    {
+        columns.Add().Field(e => e.TableNameFA).Width(200);
+        //columns.Add().Field(e => e.RecordID).Width(100);
+        columns.Add().Field(e => e.DateStr).Width(150);
+        columns.Add().Field(e => e.Action).Width(100);
+        columns.Add().Field(e => e.UserName).Width(150);
+        columns.Add().Field(null).TemplateId("ShowDataButton-Template").Width(100).Title("نمایش داده");
+
+    })
+            .DataSource(dataSource => dataSource.Read(read => read.Action("GetList", "UserActivities").Data("additionalInfo")).Model(m =>
+            {
+                m.Id(f => f.ID);
+                m.ParentId(f => f.Parent_ID);
+                m.Expanded(true);
+
+                m.Field(f => f.RecordID);
+                m.Field(f => f.TableNameFA);
+                m.Field(f => f.DateStr);
+                m.Field(f => f.Action);
+                m.Field(f => f.UserName);
+            })
+            )
+        .Messages(q => q.NoRows("هیچ رکوردی یافت نشد").Loading("در حال باگذاری...").Commands(c => c.Canceledit("انصراف").Update("ثبت")))
+        .Height(540)
+        )
+
+        @(Html.Kendo().Window()
+            .Name("windowHtmlData")
+            .Title("داده")
+            .Content(@<text>
+                <div id="DivHtmlData">
+                </div>
+            </text>)
+            .Draggable()
+            .Resizable()
+            .Width(600)
+            .Visible(false)
+            .Actions(actions => actions.Close())
+        )
+
+
+    </div>
+
+</div>
+<style>
+    .k-grid-header {
+        padding-right: 0px !important;
+    }
+</style>
+
+<script id="ShowDataButton-Template" type="text/kendo-ui-template">
+    <button type="button" onclick="ShowData(#: ID # , $(this).parent().parent())" class="k-button k-button-icontext">نمایش داده</button>
+</script>
+
+
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/scripts/kendo.web.2.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+    <style>
+        .background-color-yellow {
+            background-color: yellow;
+        }
+    </style>
+    <script>
+
+        function ShowData(ID,obj){
+
+            $(".background-color-yellow").removeClass("background-color-yellow");
+
+            $(obj).addClass("background-color-yellow");
+
+            var jqxhr = $.ajax({
+                url: "/UserActivities/ShowData/" + ID ,
+                type: 'POST',
+                data: null,
+                async: false,
+                cache: false,
+                contentType: false,
+                processData: false,
+            }).always(function (result) {
+                $("#DivHtmlData").html(result);
+                $("#windowHtmlData").data("kendoWindow").open();
+                $("#windowHtmlData").data("kendoWindow").center();
+
+            });
+        }
+
+        function GetReport() {
+            var treelist = $("#treelist").data("kendoTreeList");
+            treelist.dataSource.read();
+        }
+
+        function additionalInfo() {
+            return {
+                UserID: $("#UserID").val(),
+                TableName: $("#TableName").val(),
+                BeginDate: $('#BeginDate').val(),
+                EndDate: $('#EndDate').val(),
+                RecordID: "" //$('#RecordID').val()
+            }
+        }
+    </script>
+}

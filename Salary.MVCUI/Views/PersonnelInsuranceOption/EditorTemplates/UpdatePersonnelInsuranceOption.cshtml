@@ -1,0 +1,30 @@
+﻿@model Salary.Model.PersonnelInsuranceOption
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.EffectiveDate, new { @class = "required control-label col-md-3" })
+    @Html.Kendo().DatePickerFor(q => q.EffectiveDate).Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.EffectiveDate)
+
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.PersonnelInsuranceCont, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.PersonnelInsuranceCont).Min(0).Format("n0").HtmlAttributes(new { style = "" }) %
+    @Html.ValidationMessageFor(q => q.PersonnelInsuranceCont)
+
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.EmployerInsuranceCont, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.EmployerInsuranceCont).Min(0).Format("n0").HtmlAttributes(new { style = "" }) %
+    @Html.ValidationMessageFor(q => q.EmployerInsuranceCont)
+
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.UnemploymentInsuranceCont, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.UnemploymentInsuranceCont).Min(0).Format("n0").HtmlAttributes(new { style = "" }) %
+    @Html.ValidationMessageFor(q => q.UnemploymentInsuranceCont)
+
+</div>

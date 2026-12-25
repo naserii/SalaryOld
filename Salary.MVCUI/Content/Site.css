@@ -1,0 +1,43 @@
+﻿
+.required:after {
+    content: "*";
+    font-weight: bold;
+    color: red;
+}
+
+.field-validation-error {
+    color: red;
+}
+
+.example-modal .modal {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    left: auto;
+    display: block;
+    z-index: 1;
+}
+
+.example-modal .modal {
+    background: transparent !important;
+}
+
+.k-textbox.small {
+    width: 50px !important;
+}
+.k-textbox.medium {
+    width: 120px !important;
+}
+.k-textbox-large {
+    width: 320px !important;
+}
+
+/*.styled_checkbox {
+  background: wheat; cursor:pointer; border-radius:5px;
+  margin: 3px; padding: 0px 5px;
+}
+.styled_list {
+  color:green; background:lightblue; border-radius:5px;
+  margin-right: 15px; padding:3px 5px 3px 5px; line-height: 25px;
+}*/

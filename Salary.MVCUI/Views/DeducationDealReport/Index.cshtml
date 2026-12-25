@@ -1,0 +1,142 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        لیست کسورات توافقی
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">گزارشات</a></li>
+        <li class="active">لیست کسورات توافقی</li>
+    </ol>
+}
+
+<div class="col-md-12 k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.DeducationDeal>().Name("grdDeducationDealReport")
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Model(model => { model.Id(q => q.ID); })
+            .Read(read => read.Action("GetList", "DeducationDeal"))
+        )
+        .Columns(columns =>
+        {
+            columns.Template(t => { }).ClientTemplate("#= grdDeducationDealReport_renderNumber(data) #").Title("ردیف").Width(50);
+            columns.Bound(q => q.ID).Width(50).Hidden(true);
+            columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(150);
+            columns.ForeignKey(q => q.DeducationDealTypelID, (System.Collections.IEnumerable)ViewData["DeducationDealType"], "ID", "Title").Width(150);
+            columns.Bound(q => q.TotalPrice).Format("{0:N0}").Width(150);
+            columns.Bound(q => q.NumberOfInstallments).Width(150);
+            columns.Bound(q => q.NumberOfPaidInstallments).Width(150);
+            columns.Bound(q => q.NumberOfNotPaidInstallments).Width(150);
+        })
+        .ClientDetailTemplateId("template")
+        .Events(ev => ev.DataBound("grdDeducationDealReport_OnDataBound"))
+        .Scrollable(s => s.Height(600))
+        .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+        {
+            msg.Display("نمایش  {1}-{0}  از  {2}");
+            msg.Empty("خالی");
+            msg.First("اول");
+            msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+            msg.Last("آخر");
+            msg.MorePages("بیشتر");
+            msg.Next("بعدی");
+            msg.Of("از");
+            msg.Page("صفحه");
+            msg.Previous("قبلی");
+            msg.Refresh("بارگزاری");
+        }))
+        .Filterable(filter => filter.Messages(msg =>
+        {
+            msg.And("و");
+            msg.Cancel("انصراف");
+            msg.Clear("حذف");
+            msg.Filter("فیلتر");
+            msg.Info("نمایش نتیجه با مقادیر زیر :");
+            msg.Or("یا");
+            msg.SelectValue("انتخاب");
+            msg.IsFalse("نباشد");
+            msg.IsTrue("باشد");
+            msg.Value("مقدار");
+            msg.Operator("عملوند");
+        }).Operators(msg =>
+        {
+            msg.ForString(p =>
+            {
+                p.Contains("شامل شود");
+                p.DoesNotContain("شامل نشود");
+                p.EndsWith("تمام شود با");
+                p.IsEqualTo("برابر باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+                p.StartsWith("شروع شود با");
+            });
+            msg.ForNumber(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsGreaterThan("بزرگتر باشد از");
+                p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                p.IsLessThan("کوچکتر باشد از");
+                p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+            msg.ForDate(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsGreaterThan("بزرگتر باشد از");
+                p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                p.IsLessThan("کوچکتر باشد از");
+                p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+            msg.ForEnums(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+        }).Mode(GridFilterMode.Row))
+    )
+
+    <script id="template" type="text/x-kendo-template">
+        @(Html.Kendo().Grid<Salary.Model.DeducationDealDetail>()
+            .Name("grdDeducationDealDetailReport_#=ID#")
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .Model(model => model.Id(d => d.ID))
+                .Read(read => read.Action("GetList", "DeducationDealDetail", new { DeducationDealID = "#=ID#" }))
+            )
+            .Columns(columns =>
+            {
+                columns.Bound(o => o.InstallmentNumber).Width(100);
+                columns.Bound(o => o.Amount).Format("{0:N0}").Width(150);
+                columns.Bound(o => o.PeymentDateStr).Width(150);
+                columns.Bound(o => o.PeymentStatus).ClientTemplate("\\#= PeymentStatus == true ? 'پرداخت شده' : 'پرداخت نشده' \\#").Width(150);
+                columns.Bound(o => o.ID).ClientTemplate("صادر نشده").Title("وضعیت سند حسابداری").Width(150);
+            })
+            .ToClientTemplate()
+        )
+    </script>
+
+</div>
+
+@section PageScripts{
+
+    <script>
+
+        var grdDeducationDealReport_GridRowNumber = 1;
+
+        function grdDeducationDealReport_OnDataBound(e) {
+            grdDeducationDealReport_GridRowNumber = 1;
+        }
+
+        function grdDeducationDealReport_renderNumber(data) {
+            return grdDeducationDealReport_GridRowNumber++;
+        }
+
+    </script>
+
+}

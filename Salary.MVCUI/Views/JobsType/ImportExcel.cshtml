@@ -1,0 +1,114 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section PageTitle{
+    <h1>
+        دریافت از طریق فایل اکسل
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف سازمانی</a></li>
+        <li><a href="/JobsType">انواع شغل</a></li>
+        <li class="active">دریافت از طریق فایل اکسل</li>
+    </ol>
+}
+
+<div class="col-md-12 k-rtl">
+    <span class="text">نکات مهم :</span>
+    <ol>
+        <li class="text">
+            برای دانلود فایل نمونه
+            <a class="link" target="_blank" href="~/Content/JobsTypeSample.xlsx">کلیک </a>کنید
+        </li>
+
+        <li class="text">فایل اکسل تنها یک Sheet داشته باشد</li>
+        <li class="text">سطر اول به عنوان عناوین فیلد های در نظر گرفته میشود</li>
+        <li class="text">تمامی فیلد ها اجباری میباشد</li>
+
+        <li class="text">عنوان ها و کد ها میبایست یکتا باشند</li>
+    </ol>
+    <br />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <p style="text-align:center;">
+            <a class="k-button k-button-icontext k-primary k-grid-update" onclick="SendForm()"><span class="k-icon k-update"></span>ثبت</a>
+        </p>
+        @Html.Kendo().Upload().Name("JobsTypeExcelImport").Multiple(false).HtmlAttributes(new { accept = ".xlsx , .xls" }).Messages(q => q.Cancel("انصراف").Select("انتخاب فایل"))
+        <br />
+        <div id="DivAjaxResult">
+
+        </div>
+    }
+
+    <style>
+        #DivAjaxResult td {
+            padding: 5px;
+        }
+
+        .Header{
+            background-color : #c5c5c5;
+            font-weight: bold;
+            line-height: 30px;
+            min-height: 30px;
+            font-family: 'WMitra', sans-serif !important;
+        }
+
+        .Success {
+            background-color: #7EE400;
+            font-weight: bold;
+            line-height: 30px;
+            min-height: 30px;
+            font-family: 'WMitra', sans-serif !important;
+        }
+
+            .Success *, .Fail * {
+                font-family: 'WMitra', sans-serif !important;
+            }
+
+        .Fail {
+            background-color: #fe3635;
+            color: #ffffff;
+            font-weight: bold;
+            line-height: 30px;
+            min-height: 30px;
+            font-family: 'WMitra', sans-serif !important;
+        }
+    </style>
+
+</div>
+
+@section PageScripts{
+    <script>
+        function SendForm() {
+
+            var formData = new FormData($("form")[0]);
+
+            var xhttp = new XMLHttpRequest();
+
+            xhttp.onloadstart = function () { ShowLoadingPanel(); };
+
+            xhttp.onreadystatechange = function () {
+                if (this.readyState == 4 && this.status == 200) {
+                    HideLoadingPanel();
+                    $("#DivAjaxResult").html(this.responseText);
+                }
+            };
+
+            xhttp.open("POST", "/JobsType/ExcelImport", true);
+            xhttp.send(formData);
+
+
+        }
+
+
+    </script>
+}

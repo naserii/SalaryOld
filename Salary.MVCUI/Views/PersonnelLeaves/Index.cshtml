@@ -1,0 +1,647 @@
+﻿@model Salary.Model.PersonnelLeaves
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        مرخصی پرسنل
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">محاسبات حقوق</a></li>
+        <li class="active">مرخصی پرسنل</li>
+    </ol>
+}
+
+<div class="col-md-12 k-rtl">
+    <div class="row" style="margin:10px 0px;">
+        @Html.Partial("PYM")
+    </div>
+
+    <div class="row">
+        @(Html.Kendo().Grid<Salary.Model.PersonnelLeaves>().Name("grdPersonnelLeaves")
+            .DataSource(dataSource => dataSource
+               .Ajax()
+               .Model(model => { model.Id(q => q.ID); })
+               .Read(read => read.Action("GetList", "PersonnelLeaves").Data("grdPersonnelLeaves_Data"))
+               .Create(create => create.Action("Create", "PersonnelLeaves"))
+               .Update(up => up.Action("Update", "PersonnelLeaves"))
+               .Destroy(destroy => destroy.Action("Destroy", "PersonnelLeaves"))
+               .Events(events => events.RequestEnd("grdPersonnelLeaves_OnRequestEnd"))
+            )
+            .Columns(columns =>
+            {
+                columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+                columns.Bound(q => q.ID).Hidden(true);
+
+                columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(200);
+                columns.Bound(q => q.Year).Width(150);
+                columns.Bound(q => q.Month).Width(150);
+
+                columns.Template(t => { }).ClientTemplate("#= PaidLeaveDay # | #= PaidLeaveHour # | #= PaidLeaveMin #").Width(200).Title("مرخصی استحقاقی این ماه");
+                columns.Template(t => { }).ClientTemplate("#= RemainLeaveDay # | #= RemainLeaveHour # | #= RemainLeaveMin #").Width(200).Title("مانده مرخصی تا ابتدای دوره");
+                columns.Template(t => { }).ClientTemplate("#= ThisMonthLeaveDay # | #= ThisMonthLeaveHour # | #= ThisMonthLeaveMin #").Width(200).Title("استفاده از مرخصی در این ماه");
+                columns.Template(t => { }).ClientTemplate("#= QuestLeaveDay # | #= QuestLeaveHour # | #= QuestLeaveMin #").Width(200).Title("طلب مرخصی");
+
+                columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='EditPersonnelLeaves(#= ID #,#= Month #,#= PaidLeaveDay #,#= PaidLeaveHour #,#= PaidLeaveMin #,#= RemainLeaveDay #,#= RemainLeaveHour #,#= RemainLeaveMin #,#= ThisMonthLeaveDay #,#= ThisMonthLeaveHour #,#= ThisMonthLeaveMin #,#= QuestLeaveDay #,#= QuestLeaveHour #,#= QuestLeaveMin #)'><span class=''></span>ویرایش</a>")
+                    .Width(100).Title("ویرایش")
+                    .Hidden(!PermissionsUtility.UserHasPermission("PersonnelLeaves", "Update"))
+                    .IncludeInMenu(PermissionsUtility.UserHasPermission("PersonnelLeaves", "Update"));
+
+                columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow(#= ID #)'><span class=''></span>حذف</a>")
+                    .Width(100).Title("حذف")
+                    .Hidden(!PermissionsUtility.UserHasPermission("PersonnelLeaves", "Destroy"))
+                    .IncludeInMenu(PermissionsUtility.UserHasPermission("PersonnelLeaves", "Destroy"));
+            })
+            .Events(ev => ev.DataBound("grdPersonnelLeaves_OnDataBound"))
+            .Events(e => e.Save("grdPersonnelLeaves_OnSave"))
+            .Events(e => e.Edit("grdPersonnelLeaves_OnEdit"))
+            .Scrollable(s => s.Height(500))
+            .ToolBar(toolbar => toolbar.Template(@<text>@ToolbarTemplate()</text>))
+            .Pageable(pager => pager.PageSizes(new int[] { 12 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+           .Filterable(filter => filter.Messages(msg =>
+           {
+               msg.And("و");
+               msg.Cancel("انصراف");
+               msg.Clear("حذف");
+               msg.Filter("فیلتر");
+               msg.Info("نمایش نتیجه با مقادیر زیر :");
+               msg.Or("یا");
+               msg.SelectValue("انتخاب");
+               msg.IsFalse("نباشد");
+               msg.IsTrue("باشد");
+               msg.Value("مقدار");
+               msg.Operator("عملوند");
+           }).Operators(msg =>
+           {
+               msg.ForString(p =>
+               {
+                   p.Contains("شامل شود");
+                   p.DoesNotContain("شامل نشود");
+                   p.EndsWith("تمام شود با");
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+                   p.StartsWith("شروع شود با");
+               });
+               msg.ForNumber(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForDate(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForEnums(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+           }).Mode(GridFilterMode.Row))
+        )
+    </div>
+</div>
+
+<style>
+    #DivWindowFormPersonnelLeaves td {
+        padding: 5px !important;
+    }
+</style>
+
+@helper ToolbarTemplate()
+{
+    <a class="k-button k-button-icontext" href="javascript:void(0)" onclick="ShowFormPersonnelLeaves()"><span class="k-icon k-add"></span>افزودن</a>
+}
+
+<script type="text/x-kendo-template" id="toolbarTemplate">
+    @Html.Raw(@ToolbarTemplate().ToHtmlString().Replace("#", "\\#").Replace("</scr", "<\\/scr"))
+</script>
+
+<div id="DivFormPersonnelLeaves" class="k-rtl hidden">
+    <div id="DivWindowFormPersonnelLeaves">
+        <table style="width:100%;">
+            <tr style="margin:5px 0px;">
+                <td align="right" style="width:200px;">مرخصی استحقاقی این ماه : </td>
+
+                <td class="Day" align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.PaidLeaveDay).Min(0).Format("n0").HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td class="Day" align="right"> روز </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.PaidLeaveHour).Min(0).Format("n0").HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> ساعت </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.PaidLeaveMin).Min(0).Max(59).Format("n0").HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> دقیقه </td>
+            </tr>
+            @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+            <tr style="margin:5px 0px;">
+                <td align="right" style="width:200px;">مرخصی استفاده شده این ماه : </td>
+
+                <td class="Day" align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.ThisMonthLeaveDay).Min(0).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td class="Day" align="right"> روز </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.ThisMonthLeaveHour).Min(0).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> ساعت </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.ThisMonthLeaveMin).Min(0).Max(59).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> دقیقه </td>
+            </tr>
+            @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+            <tr style="margin:5px 0px;">
+                <td align="right" style="width:200px;">مانده مرخصی : </td>
+
+                <td class="Day" align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.RemainLeaveDay).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td class="Day" align="right"> روز </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.RemainLeaveHour).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> ساعت </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.RemainLeaveMin).Min(-59).Max(59).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> دقیقه </td>
+            </tr>
+            @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+            <tr style="margin:5px 0px;">
+                <td align="right" style="width:200px;">طلب مرخصی : </td>
+
+                <td class="Day" align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.QuestLeaveDay).Min(0).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td class="Day" align="right"> روز </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.QuestLeaveHour).Min(0).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> ساعت </td>
+
+                <td align="left">
+                    @Html.Kendo().NumericTextBoxFor(q => q.QuestLeaveMin).Min(0).Max(59).Format("n0").Enable(false).HtmlAttributes(new { style = "width:100px;" })
+                </td>
+                <td align="right"> دقیقه </td>
+            </tr>
+            @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+            <tr>
+                <td align="left" colspan="20">
+                    <hr />
+                    <input type="hidden" id="hidID" />
+                    <input type="hidden" id="hidMode" />
+                    <input type="hidden" id="hidRemainLeaveMinTotal" />
+                    <input type="hidden" id="hidThisMonthLeaveMinTotal" />
+                    <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="SendFormPersonnelLeaves();"><span class="k-icon k-update"></span>ثبت</a>
+                    <a class="k-button k-button-icontext k-grid-cancel" href="javascript:void(0)" onclick="HideFormPersonnelLeaves();"><span class="k-icon k-cancel"></span>انصراف</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div id="AjaxResult"></div>
+
+<div id="modalWindow" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow()">خیر</button>
+    <input type="hidden" id="hidIDForDelete" />
+</div>
+
+@section PageScripts{
+
+    <script>
+        @{ 
+            int y, m, d;
+            Hico.Common.DateConvert.GregorianToJalali(DateTime.Now, out y, out m, out d);
+        }
+        function EditPersonnelLeaves( ID , Month , PaidLeaveDay , PaidLeaveHour , PaidLeaveMin , 
+            RemainLeaveDay , RemainLeaveHour , RemainLeaveMin , 
+            ThisMonthLeaveDay , ThisMonthLeaveHour , ThisMonthLeaveMin , 
+            QuestLeaveDay , QuestLeaveHour , QuestLeaveMin ){
+
+            $("#hidMode").val("U");
+            $("#hidID").val(ID);
+            $("#Month").val(Month);
+            var ddlMonth = $("#Month").data("kendoDropDownList");
+            ddlMonth.value(Month);
+            //====================================================
+            $("#PaidLeaveDay").val(PaidLeaveDay);
+            $("#PaidLeaveDay").prev().val(PaidLeaveDay);
+
+            $("#PaidLeaveHour").val(PaidLeaveHour);
+            $("#PaidLeaveHour").prev().val(PaidLeaveHour);
+
+            $("#PaidLeaveMin").val(PaidLeaveMin);
+            $("#PaidLeaveMin").prev().val(PaidLeaveMin);
+            //====================================================
+            $("#RemainLeaveDay").val(RemainLeaveDay);
+            $("#RemainLeaveDay").prev().val(RemainLeaveDay);
+
+            $("#RemainLeaveHour").val(RemainLeaveHour);
+            $("#RemainLeaveHour").prev().val(RemainLeaveHour);
+
+            $("#RemainLeaveMin").val(RemainLeaveMin);
+            $("#RemainLeaveMin").prev().val(RemainLeaveMin);
+            //====================================================
+            $("#ThisMonthLeaveDay").val(ThisMonthLeaveDay);
+            $("#ThisMonthLeaveDay").prev().val(ThisMonthLeaveDay);
+
+            $("#ThisMonthLeaveHour").val(ThisMonthLeaveHour);
+            $("#ThisMonthLeaveHour").prev().val(ThisMonthLeaveHour);
+
+            $("#ThisMonthLeaveMin").val(ThisMonthLeaveMin);
+            $("#ThisMonthLeaveMin").prev().val(ThisMonthLeaveMin);
+            //====================================================
+            $("#QuestLeaveDay").val(QuestLeaveDay);
+            $("#QuestLeaveDay").prev().val(QuestLeaveDay);
+
+            $("#QuestLeaveHour").val(QuestLeaveHour);
+            $("#QuestLeaveHour").prev().val(QuestLeaveHour);
+
+            $("#QuestLeaveMin").val(QuestLeaveMin);
+            $("#QuestLeaveMin").prev().val(QuestLeaveMin);
+            //====================================================
+
+
+            $("#DivFormPersonnelLeaves").removeClass("hidden");
+            var wnd = GetDivWindow();
+            wnd.center().open();
+        }
+
+        function SendFormPersonnelLeaves(){
+
+            var IsValid = true;
+
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                IsValid = false;
+            }
+
+            if (Month > @m) {
+                noty({ text: "ماه انتخاب شده نباید از ماه جاری بزرگتر باشد", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                IsValid = false;
+            }
+
+            var PaidLeaveDay = $("#PaidLeaveDay").val();
+            var PaidLeaveHour = $("#PaidLeaveHour").val();
+            var PaidLeaveMin = $("#PaidLeaveMin").val();
+
+            if (PaidLeaveDay === "" || PaidLeaveHour === "" || PaidLeaveMin === "") {
+                PaidLeaveDay = 0;
+                PaidLeaveHour = 0;
+                PaidLeaveMin = 0;
+            }
+
+            var QuestLeaveDay = $("#QuestLeaveDay").val();
+            var QuestLeaveHour = $("#QuestLeaveHour").val();
+            var QuestLeaveMin = $("#QuestLeaveMin").val();
+
+            var RemainLeaveDay = $("#RemainLeaveDay").val();
+            var RemainLeaveHour = $("#RemainLeaveHour").val();
+            var RemainLeaveMin = $("#RemainLeaveMin").val();
+
+            var ThisMonthLeaveDay = $("#ThisMonthLeaveDay").val();
+            var ThisMonthLeaveHour = $("#ThisMonthLeaveHour").val();
+            var ThisMonthLeaveMin = $("#ThisMonthLeaveMin").val();
+
+            if (IsValid) {
+
+                GetPersonnelQuestLeave();
+                
+                var formData = new FormData();
+                formData.append("PersonnelID", PersonnelID);
+                formData.append("Year", Year);
+                formData.append("Month", Month);
+
+                formData.append("PaidLeaveDay", PaidLeaveDay);
+                formData.append("PaidLeaveHour", PaidLeaveHour);
+                formData.append("PaidLeaveMin", PaidLeaveMin);             
+
+                formData.append("QuestLeaveDay", QuestLeaveDay);
+                formData.append("QuestLeaveHour", QuestLeaveHour);
+                formData.append("QuestLeaveMin", QuestLeaveMin);               
+                
+                formData.append("ThisMonthLeaveDay", ThisMonthLeaveDay);
+                formData.append("ThisMonthLeaveHour", ThisMonthLeaveHour);
+                formData.append("ThisMonthLeaveMin", ThisMonthLeaveMin);
+
+                formData.append("RemainLeaveDay", RemainLeaveDay);
+                formData.append("RemainLeaveHour", RemainLeaveHour);
+                formData.append("RemainLeaveMin", RemainLeaveMin);
+
+                var xhttp = new XMLHttpRequest();
+
+                xhttp.onloadstart = function () { ShowLoadingPanel(); };
+
+                xhttp.onreadystatechange = function () {
+                    if (this.readyState == 4 && this.status == 200) {
+                        HideLoadingPanel();
+                        HideFormPersonnelLeaves();
+                        GetData();
+                        $("#AjaxResult").html(this.responseText);
+                    }
+                };
+                
+                var Mode = $("#hidMode").val();
+                var url = "/PersonnelLeaves/Create"
+                if(Mode == "U"){
+                    var ID = $("#hidID").val();
+                    formData.append("ID", ID);
+                    url = "/PersonnelLeaves/Update"
+                }
+                else if(Mode == "I"){
+                    url = "/PersonnelLeaves/Create"
+                }
+                xhttp.open("POST", url, true);
+                xhttp.send(formData);
+            }
+
+        }
+
+        function GetDivWindow() {
+            var wnd = $("#DivWindowFormPersonnelLeaves").kendoWindow({ title: "", modal: true, visible: false, resizable: false, width: 650, }).data("kendoWindow");
+            return wnd;
+        }
+
+        function ShowFormPersonnelLeaves() {
+            var IsValid = true;
+            $("#hidMode").val("I");
+            $("#hidID").val("");
+
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                IsValid = false;
+            }
+
+            if (IsValid) {
+
+                $("#PaidLeaveDay").val(0);
+                $("#PaidLeaveDay").prev().val(0);
+
+                $("#PaidLeaveHour").val(0);
+                $("#PaidLeaveHour").prev().val(0);
+
+                $("#PaidLeaveMin").val(0);
+                $("#PaidLeaveMin").prev().val(0);
+
+                GetPersonnelThisMonthLeave(PersonnelID, Year, Month);
+                GetPersonnelRemainLeave(PersonnelID , Year , Month);
+
+                $("#DivFormPersonnelLeaves").removeClass("hidden");
+                var wnd = GetDivWindow();
+                wnd.center().open();
+            }
+        }
+
+        function HideFormPersonnelLeaves() {
+            $("#DivFormPersonnelLeaves").addClass("hidden");
+            var wnd = GetDivWindow();
+            wnd.close();
+        }
+
+        @{
+            string hid = "";
+            string day = "0";
+            Salary.Bussiness.LeaveSettingBL LeaveSettingBL = new Salary.Bussiness.LeaveSettingBL();
+            Salary.Model.LeaveSetting ls = LeaveSettingBL.Select().First();
+
+            if (ls.Format == (int)StaticData.LeaveSetting_Format.HourMinute)
+            {
+                hid = "'hidden'";
+            }
+            else
+            {
+                day = ls.EachDayEquivalent.ToString();
+            }
+        }
+
+        $(document).ready(function () {
+            $("#hidRemainLeaveMinTotal").val("0");
+            $("#hidThisMonthLeaveMinTotal").val("0");
+            $(".Day").addClass(@Html.Raw(hid));
+        });
+
+        function GetPersonnelThisMonthLeave(PersonnelID , Year , Month) {
+            $.ajax({
+                url: "/PersonnelLeaves/GetPersonnelThisMonthLeave/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+                type: 'POST'
+            }).always(function (result) {
+
+                var total = result;
+                $("#hidThisMonthLeaveMinTotal").val(total);
+                var total_hour = parseInt(total / 60);
+                var min = total % 60;
+                var EachDayEquivalent = @day;
+                var day = 0;
+                var hour = total_hour;
+
+                if(EachDayEquivalent > 0){
+                    hour = total_hour % EachDayEquivalent;
+                    day = parseInt(total_hour / EachDayEquivalent);
+                }
+
+                $("#ThisMonthLeaveDay").val(day);
+                $("#ThisMonthLeaveDay").prev().val(day);
+
+                $("#ThisMonthLeaveHour").val(hour);
+                $("#ThisMonthLeaveHour").prev().val(hour);
+
+                $("#ThisMonthLeaveMin").val(min);
+                $("#ThisMonthLeaveMin").prev().val(min);
+
+                GetPersonnelQuestLeave();
+
+            });
+        }
+
+        function GetPersonnelRemainLeave(PersonnelID , Year , Month){
+            $.ajax({
+                url: "/PersonnelLeaves/GetPersonnelRemainLeave/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+                type: 'POST'
+            }).always(function (result) {
+                var total = result;
+                $("#hidRemainLeaveMinTotal").val(total);
+
+
+                var total_hour = parseInt(total / 60);
+                var min = total % 60;
+                var EachDayEquivalent = @day;
+                var day = 0;
+                var hour = total_hour;
+
+                if(EachDayEquivalent > 0){
+                    hour = total_hour % EachDayEquivalent;
+                    day = parseInt(total_hour / EachDayEquivalent);
+                }
+
+                $("#RemainLeaveDay").val(day);
+                $("#RemainLeaveDay").prev().val(day);
+
+                $("#RemainLeaveHour").val(hour);
+                $("#RemainLeaveHour").prev().val(hour);
+
+                $("#RemainLeaveMin").val(min);
+                $("#RemainLeaveMin").prev().val(min);
+
+                GetPersonnelQuestLeave();
+
+            });
+        }
+
+        function GetPersonnelQuestLeave(){
+            var RemainLeaveMinTotal = $("#hidRemainLeaveMinTotal").val();
+            var ThisMonthLeaveMinTotal = $("#hidThisMonthLeaveMinTotal").val();
+            var PaidLeaveTotal = GetPersonnelPaidLeaveTotal();
+            var total = RemainLeaveMinTotal + PaidLeaveTotal - ThisMonthLeaveMinTotal;
+
+            var total_hour = parseInt(total / 60);
+            var min = total % 60;
+            var EachDayEquivalent = @day;
+            var day = 0;
+            var hour = total_hour;
+
+            if(EachDayEquivalent > 0){
+                hour = total_hour % EachDayEquivalent;
+                day = parseInt(total_hour / EachDayEquivalent);
+            }
+
+            $("#QuestLeaveDay").val(day);
+            $("#QuestLeaveDay").prev().val(day);
+
+            $("#QuestLeaveHour").val(hour);
+            $("#QuestLeaveHour").prev().val(hour);
+
+            $("#QuestLeaveMin").val(min);
+            $("#QuestLeaveMin").prev().val(min);
+        }
+
+        function GetPersonnelPaidLeaveTotal(){
+
+            var day = $("#PaidLeaveDay").data("kendoNumericTextBox").value();
+            var hour = $("#PaidLeaveHour").data("kendoNumericTextBox").value();
+            var min = $("#PaidLeaveMin").data("kendoNumericTextBox").value();
+
+            var EachDayEquivalent = @day;
+
+            var total = (day * 60 * EachDayEquivalent) + (hour * 60) + min;
+
+            return total;
+
+        }
+    </script>
+
+    <script>
+
+        $(document).ready(function () {
+            GetData();
+            $("#hidIDForDelete").val("");
+        });
+
+        function CloseDeleteWindow() {
+            $("#hidIDForDelete").val("");
+            var wnd = $("#modalWindow").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+        }
+
+        function DeleteRow() {
+            var jqxhr = $.ajax({
+                url: "/PersonnelLeaves/Destroy/" + $("#hidIDForDelete").val(),
+                type: 'POST'
+            }).always(function (result) {
+                CloseDeleteWindow();
+                GetData();
+                $("#AjaxResult").html(result.responseText);
+            });
+        }
+
+        function ShowDeleteWindow(ID) {
+            $("#hidIDForDelete").val(ID);
+            var wnd = $("#modalWindow").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+            wnd.center().open();
+        }
+
+        var GridRowNumber = 1;
+
+        function grdPersonnelLeaves_OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function grdPersonnelLeaves_OnRequestEnd(e) {
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                GetData();
+            }
+        }
+
+        function grdPersonnelLeaves_OnSave(e) {
+        }
+
+        function grdPersonnelLeaves_OnEdit(e) {
+        }
+
+        function grdPersonnelLeaves_Data() {
+            return {
+                PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+                Year: $("#Year").data("kendoDropDownList").text()
+            }
+        }
+
+        function GetData() {
+            var grdPersonnelLeaves = $('#grdPersonnelLeaves').data('kendoGrid');
+            grdPersonnelLeaves.dataSource.read();
+        }
+
+    </script>
+}

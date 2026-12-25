@@ -1,0 +1,17 @@
+﻿@model string
+
+@(Html.Kendo().DropDownListFor(m => m)
+    .AutoBind(false)
+    .OptionLabel("انتخاب شرح معین")
+    .Name("MoeinDescription")
+    .DataTextField("StandardDescription")
+    .DataValueField("ID")
+        .DataSource(dataSource =>
+        {
+            dataSource.Read(read => read.Action("LedgerDefinationGetInfos", "Accounting").Data("filterMoeinDescription"))
+                    .ServerFiltering(true);
+        }).Events(e =>
+        {
+            e.Change("onMoeinDescriptionSelect");
+        })
+)

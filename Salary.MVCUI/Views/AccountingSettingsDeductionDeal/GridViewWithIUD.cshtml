@@ -1,0 +1,151 @@
+﻿<div class="k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.AccountingSettingsDeductionDeal>().Name("grdAccountingSettingsDeductionDeal")
+        .DataSource(dataSource => dataSource.Ajax().Model(model => { model.Id(q => q.ID); })
+            .Read(read => read.Action("GetList", "AccountingSettingsDeductionDeal"))
+            .Create(create => create.Action("Create", "AccountingSettingsDeductionDeal"))
+            .Update(up => up.Action("Update", "AccountingSettingsDeductionDeal"))
+            .Destroy(destroy => destroy.Action("Destroy", "AccountingSettingsDeductionDeal"))
+            .Events(events => events.RequestEnd("grdAccountingSettingsDeductionDeal_OnRequestEnd"))
+            )
+    .Events(ev => ev.DataBound("grdAccountingSettingsDeductionDeal_OnDataBound"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdAccountingSettingsDeductionDeal_renderNumber(data) #").Title("ردیف").Width(70);
+        columns.Bound(q => q.ID).Width(200).Hidden(true);
+        columns.ForeignKey(q => q.moeinID, (System.Collections.IEnumerable)ViewData["Moeins"], "Value", "Title").Width(200).EditorTemplateName("ddlMoeinAccounts");
+        columns.ForeignKey(q => q.DeducationDealTypeID, (System.Collections.IEnumerable)ViewData["DeducationDealType"], "Value", "Title").Width(200).EditorTemplateName("ddlDeducationDealType");
+
+        columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width(100)
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("AccountingSettingsDeductionDeal", "Update"))
+            .Hidden(!PermissionsUtility.UserHasPermission("AccountingSettingsDeductionDeal", "Update"));
+
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='AccountingSettingsDeductionDeal_ShowDeleteWindow(#= ID #)'><span class=''></span>حذف</a>")
+            .Width(100).Title("حذف")
+            .Hidden(!PermissionsUtility.UserHasPermission("AccountingSettingsDeductionDeal", "Destroy"))
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("AccountingSettingsDeductionDeal", "Destroy"));
+    })
+    .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("AccountingSettingsDeductionDeal", "Create") }))
+    .Editable(ed => ed.Mode(GridEditMode.InLine).DisplayDeleteConfirmation(false))
+    .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+    {
+        msg.Display("نمایش  {1}-{0}  از  {2}");
+        msg.Empty("خالی");
+        msg.First("اول");
+        msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+        msg.Last("آخر");
+        msg.MorePages("بیشتر");
+        msg.Next("بعدی");
+        msg.Of("از");
+        msg.Page("صفحه");
+        msg.Previous("قبلی");
+        msg.Refresh("بارگزاری");
+    }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+<div id="modalWindow_AccountingSettingsDeductionDeal" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="AccountingSettingsDeductionDeal_DeleteRow()">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="AccountingSettingsDeductionDeal_CloseDeleteWindow()">خیر</button>
+    <input type="hidden" id="AccountingSettingsDeductionDeal_hidIDForDelete" />
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#AccountingSettingsDeductionDeal_hidIDForDelete").val("");
+        var wnd = $("#modalWindow_AccountingSettingsDeductionDeal").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+    });
+
+    function AccountingSettingsDeductionDeal_DeleteRow() {
+
+        $("#AjaxResult").load("/AccountingSettingsDeductionDeal/Destroy/" + $("#AccountingSettingsDeductionDeal_hidIDForDelete").val(), function () {
+            $("#AccountingSettingsDeductionDeal_hidIDForDelete").val("");
+            var grid = $('#grdAccountingSettingsDeductionDeal').data('kendoGrid');
+            grid.dataSource.read();
+            AccountingSettingsDeductionDeal_CloseDeleteWindow();
+        });
+    }
+
+    function AccountingSettingsDeductionDeal_CloseDeleteWindow() {
+        var DeleteWindow = $("#modalWindow_AccountingSettingsDeductionDeal").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        DeleteWindow.close();
+    }
+
+    function AccountingSettingsDeductionDeal_ShowDeleteWindow(ID, IsLegal) {
+        $("#AccountingSettingsDeductionDeal_hidIDForDelete").val(ID);
+        var DeleteWindow = $("#modalWindow_AccountingSettingsDeductionDeal").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        DeleteWindow.center().open();
+    }
+
+    // ردیف گرید GridRowNumber
+    var grdAccountingSettingsDeductionDeal_GridRowNumber = 1;
+
+    function grdAccountingSettingsDeductionDeal_OnDataBound(e) {
+        grdAccountingSettingsDeductionDeal_GridRowNumber = 1;
+    }
+
+    function grdAccountingSettingsDeductionDeal_renderNumber(data) {
+        return grdAccountingSettingsDeductionDeal_GridRowNumber++;
+    }
+
+    function grdAccountingSettingsDeductionDeal_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            var grid = $('#grdAccountingSettingsDeductionDeal').data('kendoGrid');
+            grid.dataSource.read();
+        }
+
+        @{string js = PermissionsUtility.UserHasPermissionForGridAdd("AccountingSettingsDeductionDeal", "Create"); }
+        var cls = '@js';
+        $("a[href='/AccountingSettingsDeductionDeal/Create']").addClass(cls);
+    }
+</script>

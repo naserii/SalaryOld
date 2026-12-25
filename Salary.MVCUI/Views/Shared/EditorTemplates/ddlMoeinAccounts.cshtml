@@ -1,0 +1,8 @@
+﻿@(Html.Kendo().DropDownList()
+    .Name("moeinID")
+    .DataTextField("Title")
+    .DataValueField("Value")
+    .OptionLabel("انتخاب حساب معین")
+    .Filter(FilterType.Contains)
+    .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+)

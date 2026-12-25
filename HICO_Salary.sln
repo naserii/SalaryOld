@@ -1,0 +1,135 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Message", "Message", "{1FC31206-58B7-4C53-A7EC-CFE4AD963000}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "1. Presentation Layer", "1. Presentation Layer", "{C6599D39-0BD1-45BB-94C6-F000F4CD6740}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2.Service Layer", "2.Service Layer", "{A5C138DF-D137-4606-AED2-435BB81076C5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Salary.MVCUI", "Salary.MVCUI\Salary.MVCUI.csproj", "{AF0E4836-F249-4925-A274-0AD64FF1C137}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Salary.WebApi", "Salary.WebApi\Salary.WebApi.csproj", "{B8EDC616-1229-4245-877E-1D4305067977}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3. Bussiness Layer", "3. Bussiness Layer", "{6474BD8D-523D-4FD1-B98B-EAD9444876CB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4. Data Layer", "4. Data Layer", "{F803BF2D-583D-455C-8AEB-9DF6388B49AA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "5. Domain Layer", "5. Domain Layer", "{781B8E47-EF5A-43FE-99D7-4E980DF4EF44}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Message", "Message\Message.csproj", "{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Salary.Model", "Salary.Model\Salary.Model.csproj", "{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Salary.Repository", "Salary.Repository\Salary.Repository.csproj", "{5218485A-8D64-41FE-A8F6-8470DD264968}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Salary.Bussiness", "Salary.Bussiness\Salary.Bussiness.csproj", "{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Base.ServiceLayer", "Base.ServiceLayer\Base.ServiceLayer.csproj", "{6043EE3C-1FA9-4618-8D6A-337AB636564E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common.ServiceLayer", "Common.ServiceLayer\Common.ServiceLayer.csproj", "{381668A5-58B3-4098-AD16-C798CDAE6FF3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reports.ServiceLayer", "Reports.ServiceLayer\Reports.ServiceLayer.csproj", "{C718E03B-F075-4910-95F8-3D52DC684DEB}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AF0E4836-F249-4925-A274-0AD64FF1C137}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AF0E4836-F249-4925-A274-0AD64FF1C137}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AF0E4836-F249-4925-A274-0AD64FF1C137}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AF0E4836-F249-4925-A274-0AD64FF1C137}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8EDC616-1229-4245-877E-1D4305067977}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8EDC616-1229-4245-877E-1D4305067977}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8EDC616-1229-4245-877E-1D4305067977}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8EDC616-1229-4245-877E-1D4305067977}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5218485A-8D64-41FE-A8F6-8470DD264968}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5218485A-8D64-41FE-A8F6-8470DD264968}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5218485A-8D64-41FE-A8F6-8470DD264968}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5218485A-8D64-41FE-A8F6-8470DD264968}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6043EE3C-1FA9-4618-8D6A-337AB636564E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6043EE3C-1FA9-4618-8D6A-337AB636564E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6043EE3C-1FA9-4618-8D6A-337AB636564E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6043EE3C-1FA9-4618-8D6A-337AB636564E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{381668A5-58B3-4098-AD16-C798CDAE6FF3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{381668A5-58B3-4098-AD16-C798CDAE6FF3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{381668A5-58B3-4098-AD16-C798CDAE6FF3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{381668A5-58B3-4098-AD16-C798CDAE6FF3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C718E03B-F075-4910-95F8-3D52DC684DEB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C718E03B-F075-4910-95F8-3D52DC684DEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C718E03B-F075-4910-95F8-3D52DC684DEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C718E03B-F075-4910-95F8-3D52DC684DEB}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{AF0E4836-F249-4925-A274-0AD64FF1C137} = {C6599D39-0BD1-45BB-94C6-F000F4CD6740}
+		{B8EDC616-1229-4245-877E-1D4305067977} = {A5C138DF-D137-4606-AED2-435BB81076C5}
+		{2B7842A4-C8B8-4466-BE98-8AAE14E34AE5} = {1FC31206-58B7-4C53-A7EC-CFE4AD963000}
+		{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0} = {781B8E47-EF5A-43FE-99D7-4E980DF4EF44}
+		{5218485A-8D64-41FE-A8F6-8470DD264968} = {F803BF2D-583D-455C-8AEB-9DF6388B49AA}
+		{DDF0F3AA-E4DC-4F7D-8BA1-5F226EBDC209} = {6474BD8D-523D-4FD1-B98B-EAD9444876CB}
+		{6043EE3C-1FA9-4618-8D6A-337AB636564E} = {A5C138DF-D137-4606-AED2-435BB81076C5}
+		{381668A5-58B3-4098-AD16-C798CDAE6FF3} = {A5C138DF-D137-4606-AED2-435BB81076C5}
+		{C718E03B-F075-4910-95F8-3D52DC684DEB} = {A5C138DF-D137-4606-AED2-435BB81076C5}
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 10
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = https://mohsenf35.visualstudio.com/
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = Salary.MVCUI\\Salary.MVCUI.csproj
+		SccProjectTopLevelParentUniqueName1 = HICO_Salary.sln
+		SccProjectName1 = Salary.MVCUI
+		SccLocalPath1 = Salary.MVCUI
+		SccProjectUniqueName2 = Salary.WebApi\\Salary.WebApi.csproj
+		SccProjectTopLevelParentUniqueName2 = HICO_Salary.sln
+		SccProjectName2 = Salary.WebApi
+		SccLocalPath2 = Salary.WebApi
+		SccProjectUniqueName3 = Message\\Message.csproj
+		SccProjectTopLevelParentUniqueName3 = HICO_Salary.sln
+		SccProjectName3 = Message
+		SccLocalPath3 = Message
+		SccProjectUniqueName4 = Salary.Model\\Salary.Model.csproj
+		SccProjectTopLevelParentUniqueName4 = HICO_Salary.sln
+		SccProjectName4 = Salary.Model
+		SccLocalPath4 = Salary.Model
+		SccProjectUniqueName5 = Salary.Repository\\Salary.Repository.csproj
+		SccProjectTopLevelParentUniqueName5 = HICO_Salary.sln
+		SccProjectName5 = Salary.Repository
+		SccLocalPath5 = Salary.Repository
+		SccProjectUniqueName6 = Salary.Bussiness\\Salary.Bussiness.csproj
+		SccProjectTopLevelParentUniqueName6 = HICO_Salary.sln
+		SccProjectName6 = Salary.Bussiness
+		SccLocalPath6 = Salary.Bussiness
+		SccProjectUniqueName7 = Base.ServiceLayer\\Base.ServiceLayer.csproj
+		SccProjectTopLevelParentUniqueName7 = HICO_Salary.sln
+		SccProjectName7 = Base.ServiceLayer
+		SccLocalPath7 = Base.ServiceLayer
+		SccProjectUniqueName8 = Common.ServiceLayer\\Common.ServiceLayer.csproj
+		SccProjectTopLevelParentUniqueName8 = HICO_Salary.sln
+		SccProjectName8 = Common.ServiceLayer
+		SccLocalPath8 = Common.ServiceLayer
+		SccProjectUniqueName9 = Reports.ServiceLayer\\Reports.ServiceLayer.csproj
+		SccProjectTopLevelParentUniqueName9 = HICO_Salary.sln
+		SccProjectName9 = Reports.ServiceLayer
+		SccLocalPath9 = Reports.ServiceLayer
+	EndGlobalSection
+EndGlobal

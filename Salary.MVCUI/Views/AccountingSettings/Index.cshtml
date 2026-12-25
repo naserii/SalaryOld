@@ -1,0 +1,215 @@
+﻿@model Salary.Model.AccountingSettings
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        حسابداری
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">حسابداری</a></li>
+        <li class="active">تنظیمات سند حسابداری</li>
+    </ol>
+}
+
+<style>
+    .form-group {
+        margin-right: 0px !important;
+        margin-left: 0px !important;
+    }
+
+    .control-label {
+    }
+</style>
+
+<div class="col-md-12 k-rtl">
+
+    @(Html.Kendo().TabStrip().Name("tabstrip").SelectedIndex(0).Animation(a => { a.Enable(false); a.Open(config => config.Fade(0).Duration(AnimationDuration.Fast)); })
+        .Items(tabstrip =>
+        {
+            @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    tabstrip.Add().Text("عوامل حقوقی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/AccountingSettingsLegalFactor/GridViewWithIUD.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+            tabstrip.Add().Text("کسورات قانونی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <div class="text-center">
+            <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="SendForm()"><span class="k-icon k-update"></span>ثبت</a>
+        </div>
+        <br />
+        <div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.TaxOnWages_PayableAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.TaxOnWages_PayableAccount_moeinID)
+                            .Name("TaxOnWages_PayableAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.TaxOnWages_PayableAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('TaxOnWages_PayableAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.PersonnelInsuranceContribution_PayableAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.PersonnelInsuranceContribution_PayableAccount_moeinID)
+                            .Name("PersonnelInsuranceContribution_PayableAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.PersonnelInsuranceContribution_PayableAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelInsuranceContribution_PayableAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.EmployerInsuranceContribution_CostAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.EmployerInsuranceContribution_CostAccount_moeinID)
+                            .Name("EmployerInsuranceContribution_CostAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.EmployerInsuranceContribution_CostAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('EmployerInsuranceContribution_CostAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.UnemploymentInsurance_CostAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.UnemploymentInsurance_CostAccount_moeinID)
+                            .Name("UnemploymentInsurance_CostAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.UnemploymentInsurance_CostAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('UnemploymentInsurance_CostAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.UnemploymentInsurance_PayableAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.UnemploymentInsurance_PayableAccount_moeinID)
+                            .Name("UnemploymentInsurance_PayableAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.UnemploymentInsurance_PayableAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('UnemploymentInsurance_PayableAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+        </div>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+
+            </text>);
+            tabstrip.Add().Text("کسورات توافقی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    @Html.Partial("~/Views/AccountingSettingsDeductionDeal/GridViewWithIUD.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+            </text>);
+            tabstrip.Add().Text("پرداخت").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <div class="text-center">
+            <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="SendForm()"><span class="k-icon k-update"></span>ثبت</a>
+        </div>
+        <br />
+        <div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.PersonnelRights_PayableAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.PersonnelRights_PayableAccount_moeinID)
+                            .Name("PersonnelRights_PayableAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.PersonnelRights_PayableAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelRights_PayableAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.RoundingRights_CostAccount_moeinID, new { @class = "required control-label" })
+                @(Html.Kendo().DropDownListFor(model => model.RoundingRights_CostAccount_moeinID)
+                            .Name("RoundingRights_CostAccount_moeinID")
+                            .DataTextField("Title")
+                            .DataValueField("Value")
+                            .OptionLabel("انتخاب حساب معین")
+                            .Filter(FilterType.Contains)
+                            .BindTo((System.Collections.IEnumerable)ViewData["Moeins"])
+                )
+                @Html.ValidationMessageFor(model => model.RoundingRights_CostAccount_moeinID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('RoundingRights_CostAccount_moeinID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+        </div>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+            </text>);
+            @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        })
+    )
+
+</div>
+
+<div id="AjaxResult" class="hidden"></div>
+
+@section PageScripts{
+
+    <script>
+        function SendForm() {
+
+            $.noty.closeAll();
+            var IsValid = true;
+
+            var PersonnelRights_PayableAccount_moeinID = $("#PersonnelRights_PayableAccount_moeinID").val();
+            var RoundingRights_CostAccount_moeinID = $("#RoundingRights_CostAccount_moeinID").val();
+            var UnemploymentInsurance_PayableAccount_moeinID = $("#UnemploymentInsurance_PayableAccount_moeinID").val();
+            var UnemploymentInsurance_CostAccount_moeinID = $("#UnemploymentInsurance_CostAccount_moeinID").val();
+            var EmployerInsuranceContribution_CostAccount_moeinID = $("#EmployerInsuranceContribution_CostAccount_moeinID").val();
+            var PersonnelInsuranceContribution_PayableAccount_moeinID = $("#PersonnelInsuranceContribution_PayableAccount_moeinID").val();
+            var TaxOnWages_PayableAccount_moeinID = $("#TaxOnWages_PayableAccount_moeinID").val();
+
+            var ID = @Model.ID;
+
+            if (IsValid) {
+                var formData = new FormData($("form")[0]);
+                formData.append("ID", ID );
+                formData.append("PersonnelRights_PayableAccount_moeinID",PersonnelRights_PayableAccount_moeinID);
+                formData.append("RoundingRights_CostAccount_moeinID",RoundingRights_CostAccount_moeinID);
+                formData.append("UnemploymentInsurance_PayableAccount_moeinID",UnemploymentInsurance_PayableAccount_moeinID);
+                formData.append("UnemploymentInsurance_CostAccount_moeinID",UnemploymentInsurance_CostAccount_moeinID);
+                formData.append("EmployerInsuranceContribution_CostAccount_moeinID",EmployerInsuranceContribution_CostAccount_moeinID);
+                formData.append("PersonnelInsuranceContribution_PayableAccount_moeinID",PersonnelInsuranceContribution_PayableAccount_moeinID);
+                formData.append("TaxOnWages_PayableAccount_moeinID",TaxOnWages_PayableAccount_moeinID);
+
+                var xhttp = new XMLHttpRequest();
+
+                xhttp.onloadstart = function () { ShowLoadingPanel(); };
+
+                xhttp.onreadystatechange = function () {
+                    if (this.readyState == 4 && this.status == 200) {
+                        HideLoadingPanel();
+                        $("#AjaxResult").html(this.responseText);
+                    }
+                };
+
+                xhttp.open("POST", "/AccountingSettings/Update", true);
+                xhttp.send(formData);
+
+            }
+        }
+
+    </script>
+
+}

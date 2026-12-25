@@ -1,0 +1,213 @@
+﻿@model List<Salary.Model.DeducationDeal>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        کسورات توافقی
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف پرسنلی</a></li>
+        <li class="active">کسورات توافقی</li>
+    </ol>
+}
+
+<style>
+    .k-edit-form-container {
+        width: 500px !important;
+    }
+</style>
+
+<div class="col-md-12 k-rtl">
+
+
+    @(Html.Kendo().Grid<Salary.Model.DeducationDeal>().Name("grid")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+            .Model(model =>
+            {
+                model.Id(q => q.ID);
+            })
+            .Read(read => read.Action("GetList", "DeducationDeal"))
+            .Create(create => create.Action("Create", "DeducationDeal"))
+            .Update(up => up.Action("Update", "DeducationDeal"))
+            .Destroy(destroy => destroy.Action("Destroy", "DeducationDeal"))
+            .Events(events => events.RequestEnd("OnRequestEnd"))
+            )
+
+    .Events(ev => ev.Save("OnSave"))
+    .Events(ev => ev.Edit("OnEdit"))
+    .Events(ev => ev.DataBound("OnDataBound"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+        columns.Bound(q => q.ID).Width(200).Hidden(true);
+        columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(150);
+        columns.ForeignKey(q => q.DeducationDealTypelID, (System.Collections.IEnumerable)ViewData["DeducationDealType"], "ID", "Title").Width(150);
+        columns.Bound(q => q.TotalPrice).Width(150);
+        columns.Bound(q => q.NumberOfInstallments).Width(150);
+
+        columns.Bound(q => q.ID).ClientTemplate("<a class='k-button k-button-icontext' href='/DeducationDealDetail/Index/0?DeducationDealID=#= ID #'><span class=''></span>جزییات</a>")
+        .Width(100).Filterable(false).Title("جزییات")
+        .Hidden(!PermissionsUtility.UserHasPermission("DeducationDealDetail", "Create"))
+        .IncludeInMenu(PermissionsUtility.UserHasPermission("DeducationDealDetail", "Create"));
+
+        columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width(100)
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("DeducationDeal", "Update"))
+            .Hidden(!PermissionsUtility.UserHasPermission("DeducationDeal", "Update"));
+
+        columns.Command(c => c.Custom("حذف").Click("openWindow")).Width(100).Title("حذف")
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("DeducationDeal", "Destroy"))
+            .Hidden(!PermissionsUtility.UserHasPermission("DeducationDeal", "Destroy"));
+    })
+    .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("DeducationDeal", "Create") })) 
+    .ToolBar(toobar => toobar.Custom().Text("<span class='k-icon k-i-excel'></span> خروجی اکسل")
+    .Action("Index", "ExcelExport", new RouteValueDictionary { { "ObjectName", "DeducationDeal" }, { "System", "Salary" } }).HtmlAttributes(new { }))
+    .Editable(ed => ed.Mode(GridEditMode.PopUp).DisplayDeleteConfirmation(false).Window(wde => wde.Title("").HtmlAttributes(new { style = "direction='rtl'" })).TemplateName("UpdateDeducationDeal"))
+
+            .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+<div id="modalWindow" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red">خیر</button>
+</div>
+
+@section PageScripts{
+
+    <script>
+    var wnd;
+    $(document).ready(function () {
+        wnd = $("#modalWindow").kendoWindow({
+            title: "حذف",
+            modal: true,
+            visible: false,
+            resizable: false,
+            width: 300,
+        }).data("kendoWindow");
+    });
+
+
+    function openWindow(e) {
+        e.preventDefault();
+
+        var grid = this;
+        var row = $(e.currentTarget).closest("tr");
+        wnd.center().open();
+
+        $("#yes").click(function () {
+            grid.removeRow(row);
+            wnd.close();
+        });
+
+        $("#no").click(function () {
+            wnd.close();
+        });
+    }
+
+
+    // ردیف گرید GridRowNumber
+    var GridRowNumber = 1;
+
+    function OnDataBound(e) {
+        GridRowNumber = 1;
+    }
+
+    function renderNumber(data) {
+        return GridRowNumber++;
+    }
+
+    function OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            var grid = $('#grid').data('kendoGrid');
+            grid.dataSource.read();
+        }
+    }
+
+
+    function OnSave(e) {
+        e.model.PersonnelID = $("#PersonnelID").val();
+    }
+
+    function OnEdit(e) {
+        var dropdownlist = $("#PersonnelID").data("kendoDropDownList");
+        if (e.model.isNew() == false) {
+            dropdownlist.enable(false);
+        }
+        else {
+            dropdownlist.enable();
+        }
+    }
+
+    </script>
+
+}

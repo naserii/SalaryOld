@@ -1,0 +1,208 @@
+﻿@{
+    Salary.Model.PaymentOption po = ViewData["PaymentOption"] as Salary.Model.PaymentOption;
+}
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        ثبت محاسبه حقوق
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">محاسبات حقوق</a></li>
+        <li class="active"><a href="/SalaryCalculations">محاسبه حقوق</a></li>
+        <li class="active">ثبت محاسبه حقوق</li>
+    </ol>
+}
+
+<style>
+    .form-group {
+        margin-right: 0px !important;
+        margin-left: 0px !important;
+    }
+
+    .control-label {
+    }
+</style>
+
+<div class="col-md-12 k-rtl" style="margin:10px 0px;">
+    @Html.Partial("PYM")
+</div>
+
+
+<div class="col-md-12 k-rtl" style="margin:10px 0px;">
+    <table>
+        <tr>
+            <td align="right">جمع حقوق و مزایای پرداختی : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("SalaryCalculations_Payable").Enable(false).Format("n0")</td>
+
+            <td align="right">جمع کسورات : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("SalaryCalculations_Deduction").Enable(false).Format("n0")</td>
+
+            <td align="right">خالص پرداختی : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("SalaryCalculations_NetPayable").Enable(false).Format("n0")</td>
+        </tr>
+    </table>
+</div>
+
+<div class="col-md-12 k-rtl">
+    @(Html.Kendo().TabStrip().Name("tabstrip").SelectedIndex(0).Animation(a => { a.Enable(false); a.Open(config => config.Fade(0).Duration(AnimationDuration.Fast)); })
+    .Items(tabstrip =>
+    {
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    tabstrip.Add().Text("عوامل مستمر").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SalaryCalculationsLegalFactors/Continuous.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("عوامل غیر مستمر").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SalaryCalculationsLegalFactors/NoneContinuous.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("محاسبه بیمه").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SalaryCalculationsInsurance/SalaryCalculationsInsurance.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("محاسبه مالیات").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SalaryCalculationsTax/SalaryCalculationsTax.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("کسر - اضافه پرداخت").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <table>
+            <tr>
+                <td align="right" style="width:200px;">@po.PayDeducationTitle : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().NumericTextBox().Name("SalaryCalculations_PeymentsDeduction").Min(0).Format("n0")</td>
+            </tr>
+            <tr>
+                <td align="right">@po.OverPaymentTtile : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().NumericTextBox().Name("SalaryCalculations_PeymentsPayable").Min(0).Format("n0")</td>
+            </tr>
+            <tr>
+                <td style="width:200px; padding:5px;" colspan="2" align="left">
+                    <button type="button" onclick="SaveSalaryCalculations_Peyments()" class="k-button k-button-icontext k-primary" style="">ثبت کسر - اضافه پرداخت</button>
+                </td>
+            </tr>
+        </table>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("کسورات توافقی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SalaryCalculationsDeductionDeals/SalaryCalculationsDeductionDeals.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    })
+    )
+
+</div>
+
+<div id="AjaxResult" class="hidden"></div>
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+
+    <script>
+
+        function ValidatePYM() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return false;
+            }
+            return true;
+        }
+
+        function GetData() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return;
+            }
+
+            grdContinuous_DataBind();
+            grdNoneContinuous_DataBind();
+            GetSalaryCalculationsTax();
+            GetSalaryCalculationsInsurance();
+            grdSCDD_DataBind();
+        }
+
+        function GetSalaryCalculations() {
+
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            $.ajax({
+                url: "/SalaryCalculations/GetSalaryCalculations/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+                type: 'POST'
+            }).always(function (result) {
+                $("#SalaryCalculations_Payable").val(numberWithCommas(result.Payable));
+                $("#SalaryCalculations_Deduction").val(numberWithCommas(result.Deduction));
+                $("#SalaryCalculations_NetPayable").val(numberWithCommas(result.NetPayable));
+
+                var SalaryCalculations_PeymentsDeduction = $("#SalaryCalculations_PeymentsDeduction").data("kendoNumericTextBox");
+                SalaryCalculations_PeymentsDeduction.value(result.PeymentsDeduction);
+
+                var SalaryCalculations_PeymentsPayable = $("#SalaryCalculations_PeymentsPayable").data("kendoNumericTextBox");
+                SalaryCalculations_PeymentsPayable.value(result.PeymentsPayable);
+            });
+        }
+
+        function numberWithCommas(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        function SaveSalaryCalculations_Peyments() {
+            if (!ValidatePYM())
+                return;
+
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            var SalaryCalculations_PeymentsDeduction = $("#SalaryCalculations_PeymentsDeduction").data("kendoNumericTextBox");
+            var PeymentsDeduction = SalaryCalculations_PeymentsDeduction.value();
+
+            var SalaryCalculations_PeymentsPayable = $("#SalaryCalculations_PeymentsPayable").data("kendoNumericTextBox");
+            var PeymentsPayable = SalaryCalculations_PeymentsPayable.value();
+
+            if (PeymentsDeduction == null || PeymentsDeduction == "") PeymentsDeduction = 0;
+            if (PeymentsPayable == null || PeymentsPayable == "") PeymentsPayable = 0;
+
+            if (PeymentsPayable > 0 && PeymentsDeduction > 0) {
+                noty({ text: "تنها اجازه ثبت کسر یا اضافه وجود دارد", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return;
+            }
+
+            var Row = {
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "PeymentsPayable": PeymentsPayable,
+                "PeymentsDeduction": PeymentsDeduction
+            };
+
+            $("#AjaxResult").load("/SalaryCalculations/SaveSalaryCalculations_Peyments", Row, function (response, status, xhr) { GetSalaryCalculations(); });
+
+        }
+
+    </script>
+}

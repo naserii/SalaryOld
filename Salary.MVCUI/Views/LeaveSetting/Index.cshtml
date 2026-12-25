@@ -1,0 +1,150 @@
+﻿@model Salary.Model.LeaveSetting
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        تنظیمات مرخصی پرسنل
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف سازمانی</a></li>
+        <li class="active">تنظیمات مرخصی پرسنل</li>
+    </ol>
+}
+
+@{ 
+    string h1 = "";
+    string h2 = "";
+    if(Model.Format == (int)StaticData.LeaveSetting_Format.DayHourMinute)
+    {
+        h1 = "hidden";
+    }
+    else
+    {
+        h2 = "hidden";
+    }
+}
+
+<div class="col-md-12 k-rtl" id="main_page">
+
+    @using (Ajax.BeginForm("Update", "LeaveSetting", new AjaxOptions { HttpMethod = "Post", Url = "/LeaveSetting/Update", UpdateTargetId = "AjaxResponseDiv" }, new { id = "UpdateLeaveSettingClass" }))
+    {
+        @Html.ValidationSummary(true)
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(q => q.ID)
+
+        <div class="form-group">
+            @Html.LabelFor(q => q.Format, new { @class = "required control-label col-md-2" })
+            @(Html.Kendo().DropDownListFor(q => q.Format)
+                .Name("Format")
+                .HtmlAttributes(new { style = "" })
+                .Filter(FilterType.Contains)
+                .DataTextField("Title")
+                .DataValueField("Value")
+                .OptionLabel("انتخاب فرمت")
+                .Events(e => e.Change("Format_OnChange"))
+                .DataSource(source =>
+                {
+                    source.Read(read =>
+                    {
+                        read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "LeaveSetting" } });
+                    });
+                })
+            )
+            @Html.ValidationMessageFor(q => q.Format)
+        </div>
+
+        <div class="form-group" id="Div_HourMinute_FunctionalFactorID">
+            @Html.LabelFor(q => q.HourMinute_FunctionalFactorID, new { @class = "required control-label col-md-2" })
+            @(Html.Kendo().DropDownListFor(q => q.HourMinute_FunctionalFactorID)
+                .OptionLabel("انتخاب عامل کارکردی")
+                .Filter(FilterType.Contains)
+                .DataTextField("Title")
+                .DataValueField("ID")
+                .DataSource(source => { source.Read(read => { read.Action("GetTimeList", "FunctionalFactor"); }); })
+            )
+            @Html.ValidationMessageFor(q => q.HourMinute_FunctionalFactorID)
+            <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('HourMinute_FunctionalFactorID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            <a href="/FunctionalFactor" target="_blank" title="بارگزاری">عامل کارکردی</a>
+        </div>
+
+        <div class="form-group @h2" id="Div_Day_FunctionalFactorID">
+            @Html.LabelFor(q => q.Day_FunctionalFactorID, new { @class = "required control-label col-md-2" })
+            @(Html.Kendo().DropDownListFor(q => q.Day_FunctionalFactorID)
+                .OptionLabel("انتخاب عامل کارکردی")
+                .Filter(FilterType.Contains)
+                .DataTextField("Title")
+                .DataValueField("ID")
+                .DataSource(source => { source.Read(read => { read.Action("GetTimeList", "FunctionalFactor"); }); })
+            )
+            @Html.ValidationMessageFor(q => q.Day_FunctionalFactorID)
+            <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('Day_FunctionalFactorID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            <a href="/FunctionalFactor" target="_blank" title="بارگزاری">عامل کارکردی</a>
+        </div>
+        
+        <div class="form-group @h2" id="Div_EachDayEquivalent">
+            @Html.LabelFor(q => q.EachDayEquivalent, new { @class = "required control-label col-md-2" })
+            @Html.Kendo().NumericTextBoxFor(q => q.EachDayEquivalent).Format("n0").HtmlAttributes(new { style = "" })
+            @Html.ValidationMessageFor(q => q.EachDayEquivalent)
+        </div>
+
+        <div class="form-group">
+            @Html.Label("","", new { @class = "control-label col-md-2" })
+            @Html.Kendo().CheckBoxFor(q => q.ToAccumulate).HtmlAttributes(new { style = "" }).HtmlAttributes(new { onChange = "ValidThis()" })
+            @Html.ValidationMessageFor(q => q.ToAccumulate)
+        </div>
+        
+        <div class="form-group">
+            @Html.Label("", "", new { @class = "control-label col-md-2" })
+            @Html.Kendo().CheckBoxFor(q => q.UseMore).HtmlAttributes(new { style = "" })
+            @Html.ValidationMessageFor(q => q.UseMore)
+        </div>
+
+        <div class="form-group">
+            <div style="width:100px;margin: 0 auto;">
+                <button type="submit" id="btnSubmit" class="k-button k-button-icontext k-primary k-grid-update">
+                    <span class="k-icon k-update"></span>ثبت
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group" id="AjaxResponseDiv">
+
+        </div>
+    }
+</div>
+@section PageScripts{
+    <script>
+
+        function Format_OnChange(e) {
+            var value = $("#Format").data("kendoDropDownList").value();
+            if (value == 1) { //روز-ساعت-دقیقه
+                $("#Div_Day_FunctionalFactorID").removeClass("hidden");
+                $("#Div_EachDayEquivalent").removeClass("hidden");
+                //$("#Div_HourMinute_FunctionalFactorID").addClass("hidden");
+            }
+            else if (value == 2) { //ساعت-دقیقه
+                $("#Div_Day_FunctionalFactorID").addClass("hidden");
+                $("#Div_EachDayEquivalent").addClass("hidden");
+                //$("#Div_HourMinute_FunctionalFactorID").removeClass("hidden");
+            }
+        }
+
+        function ValidThis() {
+            if ($('#ToAccumulate').is(':checked')) {
+                $("#UseMore").enable(true);
+            }
+            else {
+                $("#UseMore").enable(false);
+                $("#UseMore").prop('checked', false);
+            }
+        }
+
+    </script>
+
+}

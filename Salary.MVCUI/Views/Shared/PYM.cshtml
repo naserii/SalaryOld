@@ -1,0 +1,43 @@
+﻿<div class="form-inline">
+    <div class="form-group">
+        @Html.Label("","پرسنل", new { @class = "required" })
+        @(Html.Kendo().DropDownList()
+            .HtmlAttributes(new { @class = "", style = "width:300px;" })
+            .OptionLabel("انتخاب پرسنل")
+            .Filter(FilterType.Contains)
+            .DataTextField("Title")
+            .DataValueField("Value")
+            .Name("PersonnelID")
+            .OptionLabel("انتخاب پرسنل")
+            .DataSource(source => { source.Read(read => { read.Action("GetList2", "Personnels"); }); })
+        )
+        <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    </div>
+    <div class="form-group">
+        @Html.Label("", "سال", new { @class = "required" })
+        @(Html.Kendo().DropDownList()
+            .HtmlAttributes(new { @class = "", style = "width:100px;" })
+            .Filter(FilterType.Contains)
+            .DataTextField("Title")
+            .DataValueField("Value")
+            .OptionLabel("انتخاب سال")
+            .Name("Year")
+            .DataSource(source => { source.Read(read => { read.Action("GetYear", "RecordFunction"); }); })
+        )
+    </div>
+    <div class="form-group">
+        @Html.Label("", "ماه", new { @class = "required" })
+        @(Html.Kendo().DropDownList()
+            .HtmlAttributes(new { @class = "", style = "width:100px;" })
+            .OptionLabel("انتخاب ماه")
+            .DataTextField("Title")
+            .DataValueField("Value")
+            .OptionLabel("انتخاب ماه")
+            .Name("Month")
+            .DataSource(source => { source.Read(read => { read.Action("GetMonth", "RecordFunction"); }); })
+        )
+    </div>
+    <div class="form-group">
+        <button type="button" onclick="GetData()" class="k-button k-button-icontext k-primary" style="">نمایش داده</button>
+    </div>
+</div>

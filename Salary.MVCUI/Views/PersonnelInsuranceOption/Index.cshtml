@@ -1,0 +1,234 @@
+﻿@model List<Salary.Model.PersonnelInsuranceOption>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section PageTitle{
+    <h1>
+        تنظیمات بیمه پرسنل
+    </h1>
+}
+@{
+    Salary.Model.PersonnelOption PO = ViewData["PO"] as Salary.Model.PersonnelOption;
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف پرسنلی</a></li>
+        <li><a href="/PersonnelOption">تنظیمات پرسنل</a></li>
+        <li class="active">تنظیمات بیمه پرسنل</li>
+    </ol>
+}
+<div class="col-lg-12 k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.PersonnelInsuranceOption>().Name("grid")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model => model.Id(m => m.ID))
+        .Read(read => read.Action("GetList", "PersonnelInsuranceOption", new RouteValueDictionary { { "PersonnelOptionlID", PO.ID } }))
+            .Create(create => create.Action("Create", "PersonnelInsuranceOption"))
+            .Update(up => up.Action("Update", "PersonnelInsuranceOption"))
+            .Destroy(destroy => destroy.Action("Destroy", "PersonnelInsuranceOption"))
+            .Events(events => events.RequestEnd("OnRequestEnd"))
+        )
+
+    .Events(e => e.DataBound("OnDataBound"))
+    .Events(e => e.Edit("OnEdit"))
+    .Events(e => e.Save("OnSave"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50).Hidden(true);
+
+        columns.Bound(q => q.EffectiveDatestr).Width(150).Filterable(false);
+        columns.Bound(q => q.PersonnelInsuranceCont).Width(150).Filterable(false);
+        columns.Bound(q => q.EmployerInsuranceCont).Width(150).Filterable(false);
+        columns.Bound(q => q.UnemploymentInsuranceCont).Width(150).Filterable(false);
+
+
+
+        columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width(100)
+        .IncludeInMenu(PermissionsUtility.UserHasPermission("PersonnelInsuranceOption", "Update"))
+        .Hidden(!PermissionsUtility.UserHasPermission("PersonnelInsuranceOption", "Update"));
+
+        //columns.Command(c => c.Custom("حذف").Click("openWindow")).Width(100).Title("حذف")
+        //    .IncludeInMenu(PermissionsUtility.UserHasPermission("PersonnelInsuranceOption", "Destroy"))
+        //    .Hidden(!PermissionsUtility.UserHasPermission("PersonnelInsuranceOption", "Destroy"));
+
+    })
+            .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("PersonnelInsuranceOption", "Create") }))
+            .ToolBar(toobar => toobar.Custom().Text("<span class='k-icon k-i-excel'></span> خروجی اکسل")
+                .Action("Index", "ExcelExport", new RouteValueDictionary { { "ObjectName", "PersonnelInsuranceOption" }, { "System", "Salary" } }).HtmlAttributes(new { }))
+
+
+  .Editable(ed => ed.Mode(GridEditMode.PopUp).DisplayDeleteConfirmation(false)
+
+            .Window(wde => wde.Title("").HtmlAttributes(new { style = "direction='rtl'" })).TemplateName("UpdatePersonnelInsuranceOption"))
+
+    .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+    {
+        msg.Display("نمایش  {1}-{0}  از  {2}");
+        msg.Empty("خالی");
+        msg.First("اول");
+        msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+        msg.Last("آخر");
+        msg.MorePages("بیشتر");
+        msg.Next("بعدی");
+        msg.Of("از");
+        msg.Page("صفحه");
+        msg.Previous("قبلی");
+        msg.Refresh("بارگزاری");
+    }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+
+
+<div id="modalWindow" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red">خیر</button>
+</div>
+
+@section PageScripts{
+
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+    <script>
+        var wnd;
+        $(document).ready(function () {
+            wnd = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+        });
+
+
+        function openWindow(e) {
+            e.preventDefault();
+
+            var grid = this;
+            var row = $(e.currentTarget).closest("tr");
+            wnd.center().open();
+
+            $("#yes").click(function () {
+                grid.removeRow(row);
+                wnd.close();
+            });
+
+            $("#no").click(function () {
+                wnd.close();
+            });
+        }
+
+
+        // ردیف گرید GridRowNumber
+        var GridRowNumber = 1;
+
+        function OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function OnRequestEnd(e) {
+            console.log(e);
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                var grid = $('#grid').data('kendoGrid');
+                grid.dataSource.read();
+                console.log(e.type)
+            }
+        }
+
+        function OnEdit(e) {
+
+
+            if (e.model.isNew() == true) {
+                var todayDate = "";
+                @{string date = Hico.Common.DateConvert.Now(); }
+                todayDate = '@date';
+                e.model.EffectiveDate = todayDate;
+                $("#EffectiveDate").val(todayDate);
+
+            }
+
+            if (e.model.EffectiveDatestr != "") {
+                $("#EffectiveDate").val(e.model.EffectiveDatestr);
+            }
+
+
+        }
+
+        function OnSave(e) {
+
+            var PersonnelOptionlID = '@PO.ID';
+            e.model.PersonnelOptionlID = PersonnelOptionlID;
+
+            e.model.EffectiveDatestr = $("#EffectiveDate").val();
+        }
+
+    </script>
+
+}
+
+
+
+

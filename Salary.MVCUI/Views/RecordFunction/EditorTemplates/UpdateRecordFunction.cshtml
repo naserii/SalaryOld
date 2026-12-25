@@ -1,0 +1,35 @@
+﻿@model Salary.Model.RecordFunction
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.FunctionalFactorID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.FunctionalFactorID)
+                                    .OptionLabel("انتخاب عامل کارکردی")
+                                    .Filter(FilterType.Contains)
+                                    .DataTextField("Title")
+                                    .DataValueField("ID")
+                                    .Events(e => e.Change("FunctionalFactorID_OnChange"))
+                                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "FunctionalFactor"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.FunctionalFactorID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('FunctionalFactorID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/FunctionalFactor" target="_blank" title="بارگزاری">عامل کارکردی</a>
+</div>
+
+<div class="form-group" id="NumberDiv" style="display:none;">
+    @Html.LabelFor(q => q.Number, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.Number).Min(0).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Number)
+
+</div>
+<div class="form-group" id="HourDiv" style="display:none;">
+    @Html.LabelFor(q => q.Hour, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.Hour).Min(0).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Hour)
+</div>
+<div class="form-group" id="MinDiv" style="display:none;">
+    @Html.LabelFor(q => q.Min, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.Min).Min(0).Max(59).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Min)
+</div>

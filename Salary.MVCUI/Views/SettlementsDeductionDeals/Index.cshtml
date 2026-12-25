@@ -1,0 +1,64 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        تسویه کسورات توافقی
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تسویه حساب</a></li>
+        <li class="active">تسویه کسورات توافقی</li>
+    </ol>
+}
+
+
+<div class="col-md-12 k-rtl" style="margin:10px 0px;">
+    @Html.Partial("PYM")
+</div>
+
+
+<div class="col-md-12 k-rtl">
+    @Html.Partial("~/Views/SettlementsDeductionDeals/SettlementsDeductionDeals.cshtml")
+</div>
+
+<div id="AjaxResult" class="hidden"></div>
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+    <script>
+
+        function ValidatePYM() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return false;
+            }
+            return true;
+        }
+
+        function GetData() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return;
+            }
+            grdSDD_DataBind();
+        }
+    </script>
+
+}

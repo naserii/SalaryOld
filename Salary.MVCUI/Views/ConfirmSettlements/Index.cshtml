@@ -1,0 +1,186 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        تایید تسویه حساب
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تسویه حساب</a></li>
+        <li class="active">تایید تسویه حساب</li>
+    </ol>
+}
+
+<div class="col-md-12 k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.Settlements>().Name("grdSettlements")
+            .DataSource(dataSource => dataSource
+               .Ajax()
+               .Model(model => { model.Id(q => q.ID); })
+               .Read(read => read.Action("GetList", "Settlements"))
+            )
+            .Columns(columns =>
+            {
+                columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+                columns.Bound(q => q.ID).Hidden(true);
+
+                columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(200);
+                columns.Bound(q => q.Year).Width(150);
+                columns.Bound(q => q.Month).Width(150);
+
+                columns.Bound(q => q.Payable).Format("{0:N0}").Width(150);
+                columns.Bound(q => q.Deduction).Format("{0:N0}").Width(150);
+                columns.Bound(q => q.NetPayable).Format("{0:N0}").Width(150);
+
+                columns.Bound(q => q.IsConfirm).ClientTemplate("#= IsConfirm == 0 ? 'عدم تایید' : 'تایید شده' #").Filterable(false).Width(150);
+                columns.Bound(q => q.ConfirmDateStr).Width(150);
+                columns.Bound(q => q.AccountingDocStatus).ClientTemplate("#= AccountingDocStatus == 0 ? 'صادر نشده' : 'صادر شده' #").Filterable(false).Width(150);
+
+                columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext #= IsConfirm == 1 ? 'hidden' : '' #' href='javascript:void(0)' onclick='ShowConfirmWindow(#= ID #)'><span class=''></span>تایید</a>").Width(100).Title("تایید");
+            })
+            .Events(ev => ev.DataBound("grdSettlements_OnDataBound"))
+            .Scrollable(s => s.Height(500))
+            .Pageable(pager => pager.PageSizes(new int[] { 12 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+           .Filterable(filter => filter.Messages(msg =>
+           {
+               msg.And("و");
+               msg.Cancel("انصراف");
+               msg.Clear("حذف");
+               msg.Filter("فیلتر");
+               msg.Info("نمایش نتیجه با مقادیر زیر :");
+               msg.Or("یا");
+               msg.SelectValue("انتخاب");
+               msg.IsFalse("نباشد");
+               msg.IsTrue("باشد");
+               msg.Value("مقدار");
+               msg.Operator("عملوند");
+           }).Operators(msg =>
+           {
+               msg.ForString(p =>
+               {
+                   p.Contains("شامل شود");
+                   p.DoesNotContain("شامل نشود");
+                   p.EndsWith("تمام شود با");
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+                   p.StartsWith("شروع شود با");
+               });
+               msg.ForNumber(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForDate(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForEnums(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+           }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+<div id="AjaxResult"></div>
+
+<div id="modalWindow" class="k-rtl" style="direction: rtl; display: none">
+
+    @{
+        int y, m, d;
+        Hico.Common.DateConvert.GregorianToJalali(DateTime.Now, out y, out m, out d);
+        string today = y.ToString("0000") + "/" + m.ToString("00") + "/" + d.ToString("00");
+    }
+    تاریخ تایید : @Html.Kendo().DatePicker().Name("ConfirmDateStr").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+
+    <h4>آیا از تایید مطمئن هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="ConfirmRow()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseConfirmWindow()">خیر</button>
+    <input type="hidden" id="hidIDForConfirm" />
+</div>
+
+@section PageScripts{
+
+<script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+<script src="@Url.Content("~/scripts/kendo.web.js")"></script>
+<script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+
+    <script>
+
+        $(document).ready(function () {
+            $("#hidIDForConfirm").val("");
+        });
+
+        function CloseConfirmWindow() {
+            $("#hidIDForConfirm").val("");
+            var wnd = $("#modalWindow").kendoWindow({ title: "تایید", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+        }
+
+        function ConfirmRow() {
+            var jqxhr = $.ajax({
+                url: "/ConfirmSettlements/Update/" + $("#hidIDForConfirm").val() + "?ConfirmDateStr=" +  $("#ConfirmDateStr").val(),
+                type: 'POST'
+            }).always(function (result) {
+                CloseConfirmWindow();
+                GetData();
+                $("#AjaxResult").html(result.responseText);
+            });
+        }
+
+        function ShowConfirmWindow(ID) {
+            $("#hidIDForConfirm").val(ID);
+            $("#ConfirmDateStr").val('@today');
+
+            var wnd = $("#modalWindow").kendoWindow({ title: "تایید", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+            wnd.center().open();
+        }
+
+        var GridRowNumber = 1;
+
+        function grdSettlements_OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function GetData() {
+            var grdSettlements = $('#grdSettlements').data('kendoGrid');
+            grdSettlements.dataSource.read();
+        }
+    </script>
+}
+
+

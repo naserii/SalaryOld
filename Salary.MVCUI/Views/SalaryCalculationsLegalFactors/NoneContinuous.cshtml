@@ -1,0 +1,288 @@
+﻿@(Html.Kendo().Grid<Salary.Model.SalaryCalculationsLegalFactors>().Name("grdNoneContinuous")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model => model.Id(m => m.ID))
+        .Read(read => read.Action("GetList", "SalaryCalculationsLegalFactors").Data("grdNoneContinuous_Data"))
+        .Events(events => events.RequestEnd("grdNoneContinuous_OnRequestEnd"))
+    )
+    .AutoBind(false)
+    .Events(ev => ev.DataBound("grdNoneContinuous_OnDataBound"))
+    .Scrollable(s => s.Height(500))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdNoneContinuous_renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50).Hidden(true);
+        columns.Command(c => c.Custom("ویرایش").Click("Update_NoneContinuous")).Width(100).Title("ویرایش");
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow_NoneContinuous(#= ID #)'><span class=''></span>حذف</a>").Width(100).Title("حذف");
+
+        columns.ForeignKey(q => q.LegalFactorID, (System.Collections.IEnumerable)ViewData["LegalFactor"], "Value", "Title").Filterable(false).Width(200);
+        columns.Bound(q => q.Price).Format("{0:N0}").Filterable(false).Width(200);
+        columns.Bound(q => q.Description).Filterable(false).Width(200);
+    })
+    .ToolBar(toolbar => toolbar.Custom().Name("AddNoneContinuous").Text("<span class='k-icon k-add'></span>افزودن").HtmlAttributes(new { id = "AddNoneContinuous", onclick = "AddNoneContinuous()", href = "javascript:void(0)" }))
+)
+
+<div id="DivForm_NoneContinuous" class="row hidden k-rtl">
+    @(Html.Kendo().Window()
+        .Name("window_NoneContinuous")
+        .Title("")
+        .Draggable()
+        .Position(q => q.Top(100).Left(200))
+        .Width(600)
+        .Actions(actions => actions.Close())
+        .Content(@<text>
+            <input type="hidden" id="hidMode_NoneContinuous" value="I" />
+            <input type="hidden" id="hidID_NoneContinuous" value="" />
+            <div class="col-md-11 k-rtl">
+                <div class="form-group">
+                    @Html.Label("", "عامل حقوقی", new { @class = "required col-md-3" })
+                    @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .OptionLabel("انتخاب عامل حقوقی")
+                        .DataTextField("Title")
+                        .DataValueField("ID")
+                        .Name("LegalFactorID_NoneContinuous")
+                        .Events(q => q.Change("LegalFactorID_NoneContinuous_OnChange"))
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList4", "LegalFactor", new RouteValueDictionary() { { "ContinutyID", "2" } });
+                            });
+                        })
+                    )
+                    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('LegalFactorID_NoneContinuous')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                    <a href="/LegalFactor" target="_blank">تعریف عامل حقوقی</a>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "مبلغ", new { @class = "control-label col-md-3", style = "" })
+                    @Html.Kendo().NumericTextBox().Name("Price_NoneContinuous").Format("n0").HtmlAttributes(new { style = "" })
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "توضیحات", new { @class = "control-label col-md-3", style = "" })
+                    @Html.Kendo().TextBox().Name("Description_NoneContinuous").HtmlAttributes(new { @class = "Status" })
+                </div>
+
+                <div class="text-center">
+                    <hr />
+                    <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="Save_NoneContinuous()"><span class="k-icon k-update"></span>ثبت</a>
+                    <a class="k-button k-button-icontext k-grid-cancel" href="javascript:void(0)" onclick="CloseForm_NoneContinuous()"><span class="k-icon k-cancel"></span>انصراف</a>
+                </div>
+            </div>
+            <br />
+        </text>)
+    )
+</div>
+
+
+<div id="modalWindow_NoneContinuous" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow_NoneContinuous()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow_NoneContinuous()">خیر</button>
+    <input type="hidden" id="hidIDForDelete_NoneContinuous" />
+</div>
+
+<script>
+    var grdNoneContinuous_GridRowNumber = 1;
+
+    function grdNoneContinuous_OnDataBound(e) {
+        grdNoneContinuous_GridRowNumber = 1;
+    }
+
+    function grdNoneContinuous_renderNumber(data) {
+        return grdNoneContinuous_GridRowNumber++;
+    }
+
+    function grdNoneContinuous_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            grdNoneContinuous_DataBind();
+        }
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#hidIDForDelete_NoneContinuous").val("");
+    });
+
+    function CloseDeleteWindow_NoneContinuous() {
+        $("#hidIDForDelete_NoneContinuous").val("");
+        var wnd = $("#modalWindow_NoneContinuous").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+    }
+
+    function DeleteRow_NoneContinuous() {
+        var jqxhr = $.ajax({
+            url: "/SalaryCalculationsLegalFactors/Destroy/" + $("#hidIDForDelete_NoneContinuous").val(),
+            type: 'POST'
+        }).always(function (result) {
+            CloseDeleteWindow_NoneContinuous();
+            grdNoneContinuous_DataBind();
+            $("#AjaxResult").html(result.responseText);
+        });
+    }
+
+    function ShowDeleteWindow_NoneContinuous(ID) {
+        $("#hidIDForDelete_NoneContinuous").val(ID);
+        var wnd = $("#modalWindow_NoneContinuous").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+        wnd.center().open();
+    }
+</script>
+
+<script>
+    function grdNoneContinuous_Data() {
+        return {
+            PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+            Year: $("#Year").data("kendoDropDownList").value(),
+            Month: $("#Month").data("kendoDropDownList").value(),
+            ContinutyID: 2
+        }
+    }
+
+    function grdNoneContinuous_DataBind() {
+        var grdNoneContinuous = $('#grdNoneContinuous').data('kendoGrid');
+        grdNoneContinuous.dataSource.read();
+        GetSalaryCalculations();
+    }
+</script>
+
+<script>
+
+    function LegalFactorID_NoneContinuous_OnChange() {
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+        var LegalFactorID = $("#LegalFactorID_NoneContinuous").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/SalaryCalculationsLegalFactors/GetPrice/0?LegalFactorID=" + LegalFactorID + "&PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+            type: 'POST'
+        }).always(function (result) {
+            var typid = result.split(';')[0];
+            var price = result.split(';')[1];
+
+            var Price_NoneContinuous = $("#Price_NoneContinuous").data("kendoNumericTextBox");
+            Price_NoneContinuous.value(price);
+            Price_NoneContinuous.enable();
+
+            if (typid == 2) {
+                Price_NoneContinuous.enable(false);
+            }
+        });
+    }
+
+</script>
+
+<script>
+    function CloseForm_NoneContinuous() {
+        $("#window_NoneContinuous").data("kendoWindow").close();
+        $("#DivForm_NoneContinuous").addClass("hidden");
+    }
+
+    function OpenForm_NoneContinuous() {
+        $("#DivForm_NoneContinuous").removeClass("hidden");
+        $("#window_NoneContinuous").data("kendoWindow").center();
+        $("#window_NoneContinuous").data("kendoWindow").open();
+    }
+
+    function AddNoneContinuous() {
+        if (!ValidatePYM())
+            return;
+
+        $("#hidMode_NoneContinuous").val("I");
+
+        $("#Description_NoneContinuous").val("");
+
+        var Price_NoneContinuous = $("#Price_NoneContinuous").data("kendoNumericTextBox");
+        Price_NoneContinuous.value(0);
+        Price_NoneContinuous.enable();
+
+        var LegalFactorID_NoneContinuous = $("#LegalFactorID_NoneContinuous").data("kendoDropDownList");
+        LegalFactorID_NoneContinuous.value("");
+
+        OpenForm_NoneContinuous();
+    }
+
+    function Update_NoneContinuous(e) {
+        e.preventDefault();
+        var grid = $("#grdNoneContinuous").data("kendoGrid");
+        var row = $(e.currentTarget).closest("tr");
+        var dataItem = grid.dataItem(row);
+
+        $("#hidID_NoneContinuous").val(dataItem.ID);
+        $("#hidMode_NoneContinuous").val("U");
+
+        $("#Description_NoneContinuous").val(dataItem.Description);
+
+        var Price_NoneContinuous = $("#Price_NoneContinuous").data("kendoNumericTextBox");
+        Price_NoneContinuous.value(dataItem.Price);
+        Price_NoneContinuous.enable(false);
+
+        var LegalFactorID_NoneContinuous = $("#LegalFactorID_NoneContinuous").data("kendoDropDownList");
+        LegalFactorID_NoneContinuous.value(dataItem.LegalFactorID);
+
+        OpenForm_NoneContinuous();
+    }
+
+    function Save_NoneContinuous() {
+        $.noty.closeAll();
+        var Mode = $("#hidMode_NoneContinuous").val();
+        var IsValid = true;
+
+        var Description = $("#Description_NoneContinuous").val();
+
+        var Price_NoneContinuous = $("#Price_NoneContinuous").data("kendoNumericTextBox");
+        var Price = Price_NoneContinuous.value();
+
+        var LegalFactorID_NoneContinuous = $("#LegalFactorID_NoneContinuous").data("kendoDropDownList");
+        var LegalFactorID = LegalFactorID_NoneContinuous.value();
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        if (LegalFactorID === "") {
+            noty({ text: "عامل حقوقی را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (IsValid && Mode == "I") {
+
+            var Row = {
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "Price": Price,
+                "LegalFactorID": LegalFactorID,
+                "ContinutyID": 2
+            };
+
+            $("#AjaxResult").load("/SalaryCalculationsLegalFactors/Create", Row, function (response, status, xhr) { grdNoneContinuous_DataBind(); CloseForm_NoneContinuous(); });
+
+        }
+        else if (IsValid && Mode == "U") {
+            var ID = parseInt($("#hidID_NoneContinuous").val());
+
+            var Row = {
+                "ID": ID,
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "Price": Price,
+                "LegalFactorID": LegalFactorID,
+                "ContinutyID": 2
+            };
+
+            $("#AjaxResult").load("/SalaryCalculationsLegalFactors/Update", Row, function (response, status, xhr) { grdNoneContinuous_DataBind(); CloseForm_NoneContinuous(); });
+
+        }
+
+
+    }
+</script>
+

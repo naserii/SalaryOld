@@ -1,0 +1,119 @@
+﻿@model Base.ServiceLayer.ViewModels.UserViewModel
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        دسترسی کاربر
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li>تعاریف پرسنلی</li>
+        <li><a href="/User">کاربران</a></li>
+        <li class="active">دسترسی کاربر</li>
+    </ol>
+}
+
+
+<div id="modalWindow" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red">خیر</button>
+</div>
+<div class="col-md-12 k-rtl">
+    @using (Html.BeginForm("Update", "User", FormMethod.Post, new { id = "FormUser" }))
+    {
+        @Html.HiddenFor(q => q.ID)
+        @Html.ValidationSummary(true)
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-offset-5 col-md-2">
+                <button type="submit" id="btnSubmit" class="k-button k-button-icontext k-primary k-grid-update">
+                    <span class="k-icon k-update"></span>ثبت
+                </button>
+                <a class="k-button k-button-icontext k-grid-cancel" href="@Request.UrlReferrer"><span class="k-icon k-cancel"></span>انصراف</a>
+            </div>
+        </div>
+        <br />
+
+        <div class="k-rtl">
+            <script>
+                function toggleAll(e) {
+                    $(".chkPermissions").prop("checked", $(e).prop("checked"));
+                }
+                function treSecurityObjects_OnDataBound(e) {
+                    var Permissions;
+                    @{ string IDs = ViewData["Permissions"].ToString(); string js2 = "Permissions = [" + IDs + "]"; }
+                    @js2
+                    $("input[name=Permissions]").each(function () {
+                        var value = parseInt($(this).val());
+                        if (Permissions.indexOf(value) > -1) {
+                            $(this).prop("checked", true);
+                            $(this).attr("checked", true);
+                        }
+                        else {
+                            $(this).prop("checked", false);
+                            $(this).attr("checked", false);
+                        }
+                    });
+                }
+            </script>
+            <style>
+                .k-grid-header {
+                    padding-right: 0px !important;
+                }
+            </style>
+
+            @(Html.Kendo().TreeList<Base.ServiceLayer.ViewModels.SecurityObjectsViewModel>()
+                                .Name("treSecurityObjects")
+                                .Messages(q => q.NoRows("هیچ رکوردی یافت نشد").Loading("در حال باگذاری...").Commands(c => c.Canceledit("انصراف").Update("ذخیره")))
+                                .Columns(columns =>
+                                {
+                                    columns.Add().Field(e => e.ID).Hidden(true);
+                                    columns.Add().Field(e => e.Parent_ID).Hidden(true);
+                                    columns.Add().Template("<label><input type='checkbox' name='Permissions' value='#: ID #' class='chkPermissions' id='chkPermission_#: ID #' data-bind='checked: checked' /> #: Title # </label>")
+                                        .HeaderTemplate("<label><input type='checkbox' onclick='toggleAll(this)' /> انتخاب همه </label>");
+                                    columns.Add().Field(e => e.Title).Hidden(true);
+                                    columns.Add().Field(e => e.Controller).Hidden(true);
+                                    columns.Add().Field(e => e.Action).Hidden(true);
+                                    columns.Add().Field(e => e.System).Hidden(true);
+                                    columns.Add().Field(e => e.Section);
+                                    columns.Add().Field(e => e.Type).Hidden(true);
+                                })
+                                .Events(q => q.DataBound("treSecurityObjects_OnDataBound"))
+                                .DataSource(dataSource => dataSource
+                                    .Read(read => read.Action("GetList", "SecurityObjects"))
+                                    .Model(m =>
+                                    {
+                                        m.Expanded(true);
+                                        m.Id(f => f.ID);
+                                        m.ParentId(f => f.Parent_ID);
+                                        m.Field(f => f.Title);
+                                        m.Field(f => f.Controller);
+                                        m.Field(f => f.Action);
+                                        m.Field(f => f.System);
+                                        m.Field(f => f.Section);
+                                        m.Field(f => f.Type);
+                                    })
+                                )
+            )
+        </div>
+    }
+</div>
+<div id="AjaxResult"></div>
+
+@section PageScripts{
+    <script>
+        function ResetForm() {
+            document.getElementById('FormUser').reset();
+        }
+
+        $("#FormUser").ajaxForm();
+    </script>
+}

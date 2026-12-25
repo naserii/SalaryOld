@@ -1,0 +1,14 @@
+﻿@model Salary.Model.JobsType
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.Title, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.Title).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Title)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.JobCode, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.JobCode).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.JobCode)
+</div>

@@ -1,0 +1,19 @@
+﻿@model string
+
+@(Html.Kendo().DropDownListFor(m => m)
+                  .AutoBind(false)
+                  .OptionLabel("انتخاب نوع ارز")
+                  .Name("CurrencyType")
+                  .DataTextField("CurrencyTypeTitle")
+                  .DataValueField("ID")
+                      .DataSource(dataSource =>
+                      {
+                          dataSource.Read(read => read.Action("GetList2", "CurrencyType"))
+                                    .ServerFiltering(false);
+                      })
+                        .Events(e =>
+                        {
+                            e.Change("onCurrencyTypeSelect");
+                        })
+
+            )

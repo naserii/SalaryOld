@@ -1,0 +1,333 @@
+﻿@(Html.Kendo().Grid<Salary.Model.SalaryCalculationsDeductionDeals>().Name("grdSCDD")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model => model.Id(m => m.ID))
+        .Read(read => read.Action("GetList", "SalaryCalculationsDeductionDeals").Data("grdSCDD_Data"))
+        .Events(events => events.RequestEnd("grdSCDD_OnRequestEnd"))
+    )
+    .AutoBind(false)
+    .Events(ev => ev.DataBound("grdSCDD_OnDataBound"))
+    .Scrollable(s => s.Height(500))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdSCDD_renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50).Hidden(true);
+        //columns.Command(c => c.Custom("ویرایش").Click("Update_SCDD")).Width(100).Title("ویرایش");
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow_SCDD(#= ID #)'><span class=''></span>حذف</a>").Width(100).Title("حذف");
+
+        columns.Bound(q => q.TypeName).Filterable(false).Width(200);
+        columns.Bound(q => q.Number).Filterable(false).Width(200);
+        columns.Bound(q => q.Price).Format("{0:N0}").Filterable(false).Width(200);
+        columns.Bound(q => q.DateStr).Filterable(false).Width(200);
+    })
+    .ToolBar(toolbar => toolbar.Custom().Name("AddSCDD").Text("<span class='k-icon k-add'></span>افزودن").HtmlAttributes(new { id = "AddSCDD", onclick = "AddSCDD()", href = "javascript:void(0)" }))
+)
+
+<div id="DivForm_SCDD" class="row hidden k-rtl">
+    @(Html.Kendo().Window()
+        .Name("window_SCDD")
+        .Title("")
+        .Draggable()
+        .Position(q => q.Top(100).Left(200))
+        .Width(600)
+        .Actions(actions => actions.Close())
+        .Content(@<text>
+            <input type="hidden" id="hidMode_SCDD" value="I" />
+            <input type="hidden" id="hidID_SCDD" value="" />
+            <div class="col-md-11 k-rtl">
+                <div class="form-group">
+                    @Html.Label("", "عنوان", new { @class = "required col-md-3" })
+                    @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .OptionLabel("انتخاب عنوان")
+                        .DataTextField("Title")
+                        .DataValueField("ID")
+                        .Name("DeducationDealID_SCDD")
+                        .AutoBind(false)
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList2", "DeducationDeal").Data("DeducationDealID_SCDD_Data");
+                            });
+                        })
+                    )
+                    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('DeducationDealID_SCDD')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                    <a href="/DeducationDeal" target="_blank">ثبت کسورات</a>
+                    <script>
+                        function DeducationDealID_SCDD_Data() {
+                            return {
+                                PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value
+                            };
+                        }
+                    </script>
+                </div>
+
+                <div class="form-group">
+                    @Html.Label("", "شماره قسط", new { @class = "required col-md-3" })
+                    @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .OptionLabel("انتخاب شماره قسط")
+                        .DataTextField("InstallmentNumber")
+                        .DataValueField("ID")
+                        .Name("DeducationDealDetailID_SCDD")
+                        .CascadeFrom("DeducationDealID_SCDD")
+                        .Events(e => e.Change("DeducationDealDetailID_SCDD_Change"))
+                        .AutoBind(false)
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList2", "DeducationDealDetail").Data("DeducationDealDetailID_SCDD_Data");
+                            }).ServerFiltering(true);
+                        })
+                    )
+                    <script>
+                        function DeducationDealDetailID_SCDD_Data() {
+                            return {
+                                PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+                                DeducationDealID: $("#DeducationDealID_SCDD").val()
+                            };
+                        }
+                    </script>
+                </div>
+
+                <div class="form-group">
+                    @Html.Label("", "مبلغ", new { @class = "control-label col-md-3", style = "" })
+                    @Html.Kendo().NumericTextBox().Name("Price_SCDD").Format("n0").HtmlAttributes(new { style = "" })
+                </div>
+
+                <div class="form-group">
+                    @Html.Label("", "تاریخ", new { @class = "required control-label col-md-3", style = "" })
+                    @Html.Kendo().DatePicker().Name("DateStr_SCDD").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+                </div>
+
+                <div class="text-center">
+                    <hr />
+                    <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="Save_SCDD()"><span class="k-icon k-update"></span>ثبت</a>
+                    <a class="k-button k-button-icontext k-grid-cancel" href="javascript:void(0)" onclick="CloseForm_SCDD()"><span class="k-icon k-cancel"></span>انصراف</a>
+                </div>
+            </div>
+            <br />
+        </text>)
+    )
+</div>
+
+
+<div id="modalWindow_SCDD" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow_SCDD()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow_SCDD()">خیر</button>
+    <input type="hidden" id="hidIDForDelete_SCDD" />
+</div>
+
+<script>
+    var grdSCDD_GridRowNumber = 1;
+
+    function grdSCDD_OnDataBound(e) {
+        grdSCDD_GridRowNumber = 1;
+    }
+
+    function grdSCDD_renderNumber(data) {
+        return grdSCDD_GridRowNumber++;
+    }
+
+    function grdSCDD_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            grdSCDD_DataBind();
+        }
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#hidIDForDelete_SCDD").val("");
+    });
+
+    function CloseDeleteWindow_SCDD() {
+        $("#hidIDForDelete_SCDD").val("");
+        var wnd = $("#modalWindow_SCDD").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+    }
+
+    function DeleteRow_SCDD() {
+        var jqxhr = $.ajax({
+            url: "/SalaryCalculationsDeductionDeals/Destroy/" + $("#hidIDForDelete_SCDD").val(),
+            type: 'POST'
+        }).always(function (result) {
+            CloseDeleteWindow_SCDD();
+            grdSCDD_DataBind();
+            $("#AjaxResult").html(result.responseText);
+        });
+    }
+
+    function ShowDeleteWindow_SCDD(ID) {
+        $("#hidIDForDelete_SCDD").val(ID);
+        var wnd = $("#modalWindow_SCDD").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+        wnd.center().open();
+    }
+</script>
+
+<script>
+    function grdSCDD_Data() {
+        return {
+            PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+            Year: $("#Year").data("kendoDropDownList").value(),
+            Month: $("#Month").data("kendoDropDownList").value()
+        }
+    }
+
+    function grdSCDD_DataBind() {
+        var grdSCDD = $('#grdSCDD').data('kendoGrid');
+        grdSCDD.dataSource.read();
+        GetSalaryCalculations();
+    }
+</script>
+
+<script>
+
+    function DeducationDealDetailID_SCDD_Change() {
+
+        var ID = $("#DeducationDealDetailID_SCDD").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/DeducationDealDetail/GetPrice/" + ID,
+            type: 'POST'
+        }).always(function (result) {
+            var price = result;
+            var Price_SCDD = $("#Price_SCDD").data("kendoNumericTextBox");
+            Price_SCDD.value(price);
+            Price_SCDD.enable(false);
+        });
+    }
+
+</script>
+
+<script>
+    function CloseForm_SCDD() {
+        $("#window_SCDD").data("kendoWindow").close();
+        $("#DivForm_SCDD").addClass("hidden");
+    }
+
+    function OpenForm_SCDD() {
+        $("#DivForm_SCDD").removeClass("hidden");
+        $("#window_SCDD").data("kendoWindow").center();
+        $("#window_SCDD").data("kendoWindow").open();
+    }
+
+    function AddSCDD() {
+        if (!ValidatePYM())
+            return;
+
+        $("#hidMode_SCDD").val("I");
+
+        $("#DateStr_SCDD").val("");
+
+        var Price_SCDD = $("#Price_SCDD").data("kendoNumericTextBox");
+        Price_SCDD.value(0);
+        Price_SCDD.enable(false);
+
+        ReloadDDL("DeducationDealID_SCDD");
+        var DeducationDealID_SCDD = $("#DeducationDealID_SCDD").data("kendoDropDownList");
+        DeducationDealID_SCDD.value("");
+
+        var DeducationDealDetailID_SCDD = $("#DeducationDealDetailID_SCDD").data("kendoDropDownList");
+        DeducationDealDetailID_SCDD.value("");
+
+        OpenForm_SCDD();
+    }
+
+    function Update_SCDD(e) {
+        e.preventDefault();
+        var grid = $("#grdSCDD").data("kendoGrid");
+        var row = $(e.currentTarget).closest("tr");
+        var dataItem = grid.dataItem(row);
+
+        $("#hidID_SCDD").val(dataItem.ID);
+        $("#hidMode_SCDD").val("U");
+
+        $("#DateStr_SCDD").val(dataItem.DateStr);
+
+        var Price_SCDD = $("#Price_SCDD").data("kendoNumericTextBox");
+        Price_SCDD.value(dataItem.Price);
+        Price_SCDD.enable(false);
+
+        var DeducationDealID_SCDD = $("#DeducationDealID_SCDD").data("kendoDropDownList");
+        DeducationDealID_SCDD.value(dataItem.DeducationDealID);
+
+        var DeducationDealDetailID_SCDD = $("#DeducationDealDetailID_SCDD").data("kendoDropDownList");
+        DeducationDealDetailID_SCDD.value(dataItem.DeducationDealDetailID);
+
+        OpenForm_SCDD();
+    }
+
+    function Save_SCDD() {
+        $.noty.closeAll();
+        var Mode = $("#hidMode_SCDD").val();
+        var IsValid = true;
+
+        var DateStr = $("#DateStr_SCDD").val();
+
+        var Price_SCDD = $("#Price_SCDD").data("kendoNumericTextBox");
+        var Price = Price_SCDD.value();
+
+        var DeducationDealID_SCDD = $("#DeducationDealID_SCDD").data("kendoDropDownList");
+        var DeducationDealID = DeducationDealID_SCDD.value();
+
+        var DeducationDealDetailID_SCDD = $("#DeducationDealDetailID_SCDD").data("kendoDropDownList");
+        var DeducationDealDetailID = DeducationDealDetailID_SCDD.value();
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        if (DateStr === "") {
+            noty({ text: "تاریخ را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (DeducationDealID === "" || DeducationDealDetailID === "") {
+            noty({ text: "شماره قسط را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (IsValid && Mode == "I") {
+
+            var Row = {
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "DateStr": DateStr,
+                "Price": Price,
+                "DeducationDealID": DeducationDealID,
+                "DeducationDealDetailID": DeducationDealDetailID
+            };
+
+            $("#AjaxResult").load("/SalaryCalculationsDeductionDeals/Create", Row, function (response, status, xhr) { grdSCDD_DataBind(); CloseForm_SCDD(); });
+
+        }
+        else if (IsValid && Mode == "U") {
+            var ID = parseInt($("#hidID_SCDD").val());
+
+            var Row = {
+                "ID": ID,
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "DateStr": DateStr,
+                "Price": Price,
+                "DeducationDealID": DeducationDealID,
+                "DeducationDealDetailID": DeducationDealDetailID
+            };
+
+            $("#AjaxResult").load("/SalaryCalculationsDeductionDeals/Update", Row, function (response, status, xhr) { grdSCDD_DataBind(); CloseForm_SCDD(); });
+
+        }
+
+
+    }
+</script>
+
+

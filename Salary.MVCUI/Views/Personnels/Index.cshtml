@@ -1,0 +1,154 @@
+﻿@model List<Base.ServiceLayer.ViewModels.NaturalPersonViewModel>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section PageTitle{
+    <h1>
+        لیست پرسنل
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li>تعاریف پرسنلی</li>
+        <li class="active">لیست پرسنل</li>
+    </ol>
+}
+
+<div class="col-lg-12 k-rtl">
+    @(Html.Kendo().Grid<Base.ServiceLayer.ViewModels.NaturalPersonViewModel>().Name("grid")
+    .DataSource(dataSource => dataSource.Ajax().Model(model => model.Id(m => m.ID)).Read(read => read.Action("GetList", "Personnels")))
+    .Events(ev => ev.DataBound("OnDataBound"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50);
+        columns.Bound(q => q.IdentificationCode).Width(150);
+        columns.Bound(q => q.Name).Width(150);
+        columns.Bound(q => q.Family).Width(150);
+        columns.Bound(q => q.FatherName).Width(150);
+        columns.Bound(q => q.Sex).ClientTemplate("#= Sex == 1 ? 'مرد' : 'زن' #").Width(150).Sortable(true);
+        columns.Bound(q => q.NationalCode).Width(150);
+
+        columns.Template(t => { })
+                    .ClientTemplate("#= GetRoles(ID) #")
+                    .Width(300).Title("سازمان | واحد | سمت");
+
+
+        columns.Bound(q => q.Active).Width(100).ClientTemplate("<input type='checkbox' disabled #= Active == true ? checked='checked' : '' # />").Filterable(false);
+
+        columns.Template(t => { })
+                    .ClientTemplate("#= IsUser(ID) #")
+                    .Width(100).Title("کاربر");
+    })
+    .Events(ev => ev.DataBound("OnDataBound"))
+    .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+    {
+        msg.Display("نمایش  {1}-{0}  از  {2}");
+        msg.Empty("خالی");
+        msg.First("اول");
+        msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+        msg.Last("آخر");
+        msg.MorePages("بیشتر");
+        msg.Next("بعدی");
+        msg.Of("از");
+        msg.Page("صفحه");
+        msg.Previous("قبلی");
+        msg.Refresh("بارگزاری");
+    }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+
+
+
+@section PageScripts{
+
+    <script>
+
+        // ردیف گرید GridRowNumber
+        var GridRowNumber = 1;
+
+        function OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+
+        function GetRoles(ID) {
+            var jqxhr = $.ajax({ url: "/Personnels/GetPersonnelRoles/0?PersonnelID=" + ID, async: false, cache: false, contentType: false, processData: false, type: 'POST' });
+            return jqxhr.responseText;
+        }
+
+
+        function IsUser(ID) {
+            var jqxhr = $.ajax({ url: "/Personnels/IsUser/0?PersonnelID=" + ID, async: false, cache: false, contentType: false, processData: false, type: 'POST' });
+            if (jqxhr.responseText == "1") {
+                return "<input type='checkbox' disabled checked='checked' />";
+            }
+            else {
+                return "<input type='checkbox' disabled />";
+            }
+
+        }
+
+
+    </script>
+
+}

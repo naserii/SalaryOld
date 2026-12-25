@@ -1,0 +1,70 @@
+﻿@model Salary.Model.StaffingRulling
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.PersonnelID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.PersonnelID)
+        .OptionLabel("انتخاب پرسنل")
+        .Filter(FilterType.Contains)
+        .DataTextField("Title")
+        .DataValueField("Value")
+        .OptionLabel("انتخاب پرسنل")
+        .DataSource(source => { source.Read(read => { read.Action("GetList2", "Personnels"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.PersonnelID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/Personnels" target="_blank" title="بارگزاری">پرسنل</a>
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.HairTypeID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.HairTypeID)
+        .OptionLabel("انتخاب نوع استخدام")
+        .Filter(FilterType.Contains)
+        .DataTextField("Title")
+        .DataValueField("ID")
+        .DataSource(source => { source.Read(read => { read.Action("GetList2", "HairType"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.HairTypeID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('HairTypeID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/HairType" target="_blank" title="بارگزاری">انواع استخدام</a>
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.JobTypeID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.JobTypeID)
+        .OptionLabel("انتخاب نوع شغل")
+        .Filter(FilterType.Contains)
+        .DataTextField("Title")
+        .DataValueField("ID")
+        .DataSource(source => { source.Read(read => { read.Action("GetList2", "JobsType"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.JobTypeID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('JobTypeID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/JobsType" target="_blank" title="بارگزاری">انواع شغل</a>
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.CostCenterID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.CostCenterID)
+        .OptionLabel("مرکز هزینه")
+        .Filter(FilterType.Contains)
+        .DataTextField("Title")
+        .DataValueField("ID")
+        .OptionLabel("مرکز هزینه")
+        .DataSource(source => { source.Read(read => { read.Action("GetListCostCenter", "StaffingRulling"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.CostCenterID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('CostCenterID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.EffectiveDate, new { @class = "required control-label col-md-3" })
+    @Html.Kendo().DatePickerFor(q => q.EffectiveDate).Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.EffectiveDate)
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.RegisterDate, new { @class = "required control-label col-md-3" })
+    @Html.Kendo().DatePickerFor(q => q.RegisterDate).Min(DateTime.Now).Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.RegisterDate)
+</div>

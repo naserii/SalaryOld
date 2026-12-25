@@ -1,0 +1,85 @@
+﻿<style>
+    #tblSalaryCalculationsInsurance td {
+        padding: 5px !important;
+        width: 200px;
+        vertical-align: top;
+    }
+</style>
+
+<table style="width:500px;" id="tblSalaryCalculationsInsurance">
+
+    <tr>
+        <td align="right">حقوق مشمول بیمه : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_SalaryCoveredByInsurance").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مبلغ استفاده از خودرو : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_CarUsagePrice").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مبلغ استفاده از مسکن : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_HouseUsagePrice").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+
+
+    <tr>
+        <td align="right">جمع مبالغ مشمول بیمه : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_TotalPriceCoveredByInsurance").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+
+    <tr>
+        <td align="right">مبلغ بیمه سهم پرسنل : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_PersonnelShareInsurancePrice").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مبلغ بیمه سهم کارفرما : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_EmployerShareInsurancePrice").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مبلغ بیمه بیکاری : </td>
+        <td align="right">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsInsurance_UnemploymentInsurancePrice").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="left" colspan="2">
+            <button type="button" onclick="GetSalaryCalculationsInsurance()" class="k-button k-button-icontext k-primary" style="">محاسبه مجدد بیمه</button>
+        </td>
+    </tr>
+</table>
+
+<script>
+
+    function GetSalaryCalculationsInsurance() {
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/SalaryCalculationsInsurance/GetSalaryCalculationsInsurance/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+            type: 'POST'
+        }).always(function (result) {
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsInsurance_SalaryCoveredByInsurance").data("kendoNumericTextBox").value(result.SalaryCoveredByInsurance);
+            $("#SalaryCalculationsInsurance_CarUsagePrice").data("kendoNumericTextBox").value(result.CarUsagePrice);
+            $("#SalaryCalculationsInsurance_HouseUsagePrice").data("kendoNumericTextBox").value(result.HouseUsagePrice);
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsInsurance_TotalPriceCoveredByInsurance").data("kendoNumericTextBox").value(result.TotalPriceCoveredByInsurance);
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsInsurance_PersonnelShareInsurancePrice").data("kendoNumericTextBox").value(result.PersonnelShareInsurancePrice);
+            $("#SalaryCalculationsInsurance_EmployerShareInsurancePrice").data("kendoNumericTextBox").value(result.EmployerShareInsurancePrice);
+            $("#SalaryCalculationsInsurance_UnemploymentInsurancePrice").data("kendoNumericTextBox").value(result.UnemploymentInsurancePrice);
+
+            //-------------------------------------------------------------------------------------------------
+
+            GetSalaryCalculations();
+        });
+
+    }
+
+</script>

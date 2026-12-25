@@ -1,0 +1,31 @@
+﻿@model Salary.Model.FunctionalFactor
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.Title, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.Title).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Title)
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.TypeID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.TypeID)
+        .Name("TypeID")
+        .DataTextField("Title")
+        .DataValueField("Value")
+        .OptionLabel("انتخاب فرمت")
+        .DataSource(source =>
+        {
+            source.Read(read =>
+            {
+                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "FunctionalFactor" } });
+            });
+        })
+    )
+    @Html.ValidationMessageFor(q => q.TypeID)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.Description, new { @class = "control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.Description)
+</div>

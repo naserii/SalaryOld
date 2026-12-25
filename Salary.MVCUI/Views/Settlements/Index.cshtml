@@ -1,0 +1,189 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        تسویه حساب
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تسویه حساب</a></li>
+        <li class="active">تسویه حساب</li>
+    </ol>
+}
+
+<div class="col-md-12 k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.Settlements>().Name("grdSettlements")
+            .DataSource(dataSource => dataSource
+               .Ajax()
+               .Model(model => { model.Id(q => q.ID); })
+               .Read(read => read.Action("GetList", "Settlements"))
+               .Create(create => create.Action("Create", "Settlements"))
+               .Update(up => up.Action("Update", "Settlements"))
+               .Destroy(destroy => destroy.Action("Destroy", "Settlements"))
+               .Events(events => events.RequestEnd("grdSettlements_OnRequestEnd"))
+            )
+            .Columns(columns =>
+            {
+                columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+                columns.Bound(q => q.ID).Hidden(true);
+
+                columns.ForeignKey(q => q.PersonnelID, (System.Collections.IEnumerable)ViewData["Personnel"], "Value", "Title").Width(200);
+                columns.Bound(q => q.Year).Width(150);
+                columns.Bound(q => q.Month).Width(150);
+
+                columns.Bound(q => q.Payable).Format("{0:N0}").Width(150);
+                columns.Bound(q => q.Deduction).Format("{0:N0}").Width(150);
+                columns.Bound(q => q.NetPayable).Format("{0:N0}").Width(150);
+
+                columns.Bound(q => q.IsConfirm).ClientTemplate("#= IsConfirm == 0 ? 'عدم تایید' : 'تایید شده' #").Filterable(false).Width(150);
+                columns.Bound(q => q.AccountingDocStatus).ClientTemplate("#= AccountingDocStatus == 0 ? 'صادر نشده' : 'صادر شده' #").Filterable(false).Width(150);
+                columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext #= AccountingDocStatus == 1 ? 'hidden' : '' #' href='/SettlementsAccounting/Index/#= ID #'><span class=''></span>ثبت سند حسابداری</a>").Width(100).Title("ثبت سند حسابداری");
+
+                columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow(#= ID #)'><span class=''></span>حذف</a>")
+                    .Width(100).Title("حذف")
+                    .Hidden(!PermissionsUtility.UserHasPermission("Settlements", "Destroy"))
+                    .IncludeInMenu(PermissionsUtility.UserHasPermission("Settlements", "Destroy"));
+            })
+            .Events(ev => ev.DataBound("grdSettlements_OnDataBound"))
+            .Scrollable(s => s.Height(500))
+            .ToolBar(toolbar => toolbar.Template(@<text>@ToolbarTemplate()</text>))
+            .Pageable(pager => pager.PageSizes(new int[] { 12 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+           .Filterable(filter => filter.Messages(msg =>
+           {
+               msg.And("و");
+               msg.Cancel("انصراف");
+               msg.Clear("حذف");
+               msg.Filter("فیلتر");
+               msg.Info("نمایش نتیجه با مقادیر زیر :");
+               msg.Or("یا");
+               msg.SelectValue("انتخاب");
+               msg.IsFalse("نباشد");
+               msg.IsTrue("باشد");
+               msg.Value("مقدار");
+               msg.Operator("عملوند");
+           }).Operators(msg =>
+           {
+               msg.ForString(p =>
+               {
+                   p.Contains("شامل شود");
+                   p.DoesNotContain("شامل نشود");
+                   p.EndsWith("تمام شود با");
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+                   p.StartsWith("شروع شود با");
+               });
+               msg.ForNumber(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForDate(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForEnums(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+           }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+@helper ToolbarTemplate()
+{
+    <a class="k-button k-button-icontext" href="/Settlements/Create"><span class="k-icon k-add"></span>افزودن</a>
+}
+
+<div id="AjaxResult"></div>
+
+<div id="modalWindow" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow()">خیر</button>
+    <input type="hidden" id="hidIDForDelete" />
+</div>
+
+@section PageScripts{
+    <script>
+
+        $(document).ready(function () {
+            $("#hidIDForDelete").val("");
+        });
+
+        function CloseDeleteWindow() {
+            $("#hidIDForDelete").val("");
+            var wnd = $("#modalWindow").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+        }
+
+        function DeleteRow() {
+            var jqxhr = $.ajax({
+                url: "/Settlements/Destroy/" + $("#hidIDForDelete").val(),
+                type: 'POST'
+            }).always(function (result) {
+                CloseDeleteWindow();
+                GetData();
+                $("#AjaxResult").html(result.responseText);
+            });
+        }
+
+        function ShowDeleteWindow(ID) {
+            $("#hidIDForDelete").val(ID);
+            var wnd = $("#modalWindow").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+            wnd.close();
+            wnd.center().open();
+        }
+
+        var GridRowNumber = 1;
+
+        function grdSettlements_OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function grdSettlements_OnRequestEnd(e) {
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                GetData();
+            }
+        }
+
+
+        function GetData() {
+            var grdSettlements = $('#grdSettlements').data('kendoGrid');
+            grdSettlements.dataSource.read();
+        }
+
+    </script>
+}

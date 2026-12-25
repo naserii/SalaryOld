@@ -1,0 +1,45 @@
+﻿@model Salary.Model.DeducationDeal
+
+@Html.HiddenFor(q => q.ID)
+
+
+
+<div class="form-group">
+    @Html.LabelFor(q => q.PersonnelID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.PersonnelID)
+                                    .OptionLabel("انتخاب پرسنل")
+                                    .Filter(FilterType.Contains)
+                                    .DataTextField("Title")
+                                    .DataValueField("Value")
+                                    .OptionLabel("انتخاب پرسنل")
+                                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "Personnels"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.PersonnelID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/Personnels" target="_blank" title="بارگزاری">پرسنل</a>
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.DeducationDealTypelID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.DeducationDealTypelID)
+                                    .Filter(FilterType.Contains)
+                                    .DataTextField("Title")
+                                    .DataValueField("ID")
+                                    .OptionLabel("نوع کسورات توافقی")
+                                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "DeducationDealType"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.DeducationDealTypelID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('DeducationDealTypelID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+    <a href="/DeducationDealType" target="_blank" title="بارگزاری">انوع کسورات توافقی</a>
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.TotalPrice, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.TotalPrice).Min(0).Decimals(6).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.TotalPrice)
+
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.NumberOfInstallments, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.NumberOfInstallments).Min(0).Decimals(6).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.NumberOfInstallments)
+
+</div>

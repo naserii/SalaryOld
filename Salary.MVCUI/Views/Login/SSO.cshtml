@@ -1,0 +1,31 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>SSO</title>
+</head>
+<body dir="rtl">
+    <div style="text-align:center;">
+        @{
+            string Message = "عملیات ورود انجام نشد";
+            if ((bool)ViewData["SSO_Status"])
+            {
+                Response.Redirect("~/Home");
+            }
+        }
+
+        <p style="color:red;text-align:center; font-size:large; font-family:Tahoma;">
+            @Message
+            <br />
+            <a class="k-button k-button-icontext" href="@Request.UrlReferrer">بازگشت</a>
+        </p>
+
+    </div>
+</body>
+</html>

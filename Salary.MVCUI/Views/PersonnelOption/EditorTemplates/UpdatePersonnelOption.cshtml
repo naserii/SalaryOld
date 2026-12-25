@@ -1,0 +1,106 @@
+﻿@model Salary.Model.PersonnelOption
+
+@Html.HiddenFor(q => q.ID)
+
+
+
+<div class="nav-tabs-custom">
+    <ul class="nav nav-tabs pull-right">
+        <li class="active"><a href="#tab_1-1" data-toggle="tab">عمومی</a></li>
+        <li id="tax_tab" class="hidden"><a href="#tab_2-2" data-toggle="tab">مالیات</a></li>
+
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane active" id="tab_1-1">
+            <div class="form-group">
+                @Html.LabelFor(q => q.PersonnelID, new { @class = "required control-label col-sm-3" })
+                @(Html.Kendo().DropDownListFor(q => q.PersonnelID)
+                                    .OptionLabel("انتخاب پرسنل")
+                                    .Filter(FilterType.Contains)
+                                    .DataTextField("Title")
+                                    .DataValueField("Value")
+                                    .OptionLabel("انتخاب پرسنل")
+                                    .Events(e => e.Change("PersonnelID_OnChange"))
+                                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "Personnels"); }); })
+                )
+                @Html.ValidationMessageFor(q => q.PersonnelID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('PersonnelID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(q => q.DetailedCode, new { @class = "required control-label col-sm-3" })
+                @Html.Kendo().TextBoxFor(q => q.DetailedCode).HtmlAttributes(new { style = "" })
+                @Html.ValidationMessageFor(q => q.DetailedCode)
+
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(q => q.IsInsuranceable, new { @class = "control-label col-sm-3" })
+                @Html.Kendo().CheckBoxFor(q => q.IsInsuranceable).HtmlAttributes(new { style = "" })
+
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(q => q.IsTaxable, new { @class = "control-label col-sm-3" })
+                @Html.Kendo().CheckBoxFor(q => q.IsTaxable).HtmlAttributes(new { style = "" })
+
+
+                <script>
+                    $(document).ready(function () {
+
+
+                        $('#IsTaxable').change(function () {
+                            if ($(this).prop("checked") == true) {
+                                $("#tab_2-2").removeClass("hidden");
+                                $("#tax_tab").removeClass("hidden");
+                            }
+                            else {
+                                $("#tab_2-2").addClass("hidden");
+                                $("#tax_tab-2").addClass("hidden");
+                            }
+                        });
+                    });
+
+                </script>
+            </div>
+
+        </div>
+
+        <div class="tab-pane" id="tab_2-2">
+            <div class="form-group">
+                @Html.LabelFor(q => q.Housing, new { @class = "control-label col-sm-3" })
+                @(Html.Kendo().DropDownListFor(q => q.Housing)
+                        .Name("Housing")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .OptionLabel("انتخاب کنید")
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "PersonnelOption" } });
+                            });
+                        })
+                )
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(q => q.UseCar, new { @class = "control-label col-sm-3" })
+                @(Html.Kendo().DropDownListFor(q => q.UseCar)
+                        .Name("UseCar")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .OptionLabel("انتخاب کنید")
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "PersonnelOption1" } });
+                            });
+                        })
+                )
+            </div>
+        </div>
+
+    </div>
+</div>

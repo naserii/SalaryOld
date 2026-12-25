@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Hico.Accounting.Messages" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Hico.Accounting.Messages" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://localhost:1350/AccountingService.svc?xsd=xsd3" namespace="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" />
+  <xs:import schemaLocation="http://localhost:1350/AccountingService.svc?xsd=xsd4" namespace="http://schemas.microsoft.com/2003/10/Serialization/Arrays" />
+  <xs:complexType name="LedgerRequest">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:RequestBase">
+        <xs:sequence>
+          <xs:element name="ID" type="xs:int" />
+          <xs:element name="LedgerID" type="xs:int" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="LedgerRequest" nillable="true" type="tns:LedgerRequest" />
+  <xs:complexType name="RequestBase">
+    <xs:sequence>
+      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="Action" type="q1:ActionType" />
+      <xs:element xmlns:q2="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="LoadOptions" nillable="true" type="q2:ArrayOfstring" />
+      <xs:element minOccurs="0" name="RequestID" type="xs:int" />
+      <xs:element xmlns:q3="http://schemas.microsoft.com/2003/10/Serialization/Arrays" minOccurs="0" name="RequestIDS" nillable="true" type="q3:ArrayOfint" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="RequestBase" nillable="true" type="tns:RequestBase" />
+  <xs:complexType name="LedgerRespone">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:ResponseBase">
+        <xs:sequence>
+          <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="DefinationList" nillable="true" type="q4:ArrayOfLedgerAccountsStandardDescriptionDTO" />
+          <xs:element xmlns:q5="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="ledgerInfo" nillable="true" type="q5:LedgerDTO" />
+          <xs:element xmlns:q6="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="ledgerInfoList" nillable="true" type="q6:ArrayOfLedgerDTO" />
+          <xs:element minOccurs="0" name="levelsDS" nillable="true" type="xs:string" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="LedgerRespone" nillable="true" type="tns:LedgerRespone" />
+  <xs:complexType name="ResponseBase">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Message" nillable="true" type="xs:string" />
+      <xs:element xmlns:q7="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="ResponseCode" type="q7:ResponseCode" />
+      <xs:element minOccurs="0" name="ResponseID" type="xs:int" />
+      <xs:element minOccurs="0" name="blnResult" type="xs:boolean" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ResponseBase" nillable="true" type="tns:ResponseBase" />
+  <xs:complexType name="DocumentInsertResponse">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:ResponseBase">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="result" type="xs:int" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="DocumentInsertResponse" nillable="true" type="tns:DocumentInsertResponse" />
+  <xs:complexType name="DocumentInsertRequest">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:RequestBase">
+        <xs:sequence>
+          <xs:element name="DesEntityID" type="xs:int" />
+          <xs:element name="SrcEntity" type="xs:int" />
+          <xs:element name="SrcEntityID" nillable="true" type="xs:string" />
+          <xs:element name="SrcModule" nillable="true" type="xs:string" />
+          <xs:element name="id" type="xs:int" />
+          <xs:element xmlns:q8="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" name="tempAccountingDocumentInsertInfo" nillable="true" type="q8:AccountingDocumentInsertDTO" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="DocumentInsertRequest" nillable="true" type="tns:DocumentInsertRequest" />
+  <xs:complexType name="CurrencyTypesResponse">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:ResponseBase">
+        <xs:sequence>
+          <xs:element xmlns:q9="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="currancyTypeList" nillable="true" type="q9:ArrayOfCurrencyTypeDTO" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="CurrencyTypesResponse" nillable="true" type="tns:CurrencyTypesResponse" />
+  <xs:complexType name="DetailedAccountRequest">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:RequestBase">
+        <xs:sequence>
+          <xs:element name="ID" type="xs:int" />
+          <xs:element name="Type" type="xs:short" />
+          <xs:element name="detailCode" nillable="true" type="xs:string" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="DetailedAccountRequest" nillable="true" type="tns:DetailedAccountRequest" />
+  <xs:complexType name="DetailedAccountRespone">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:ResponseBase">
+        <xs:sequence>
+          <xs:element xmlns:q10="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="DetailedAccountList" nillable="true" type="q10:ArrayOfDetailedAccountDTO" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="DetailedAccountRespone" nillable="true" type="tns:DetailedAccountRespone" />
+  <xs:complexType name="DocumentInfoResponse">
+    <xs:complexContent mixed="false">
+      <xs:extension base="tns:ResponseBase">
+        <xs:sequence>
+          <xs:element xmlns:q11="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" minOccurs="0" name="DocumentList" nillable="true" type="q11:ArrayOfDocumentDTO" />
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:element name="DocumentInfoResponse" nillable="true" type="tns:DocumentInfoResponse" />
+</xs:schema>

@@ -1,0 +1,142 @@
+﻿<style>
+    #tblSalaryCalculationsTax td {
+        padding: 5px !important;
+        width: 200px;
+        vertical-align: top;
+    }
+</style>
+<table style="" id="tblSalaryCalculationsTax">
+
+    <tr>
+        <td align="right">مسکن سازمانی : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_House").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">خودرو سازمانی : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_Car").Min(0).Enable(false).Format("n0")</td>
+    </tr>
+    @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+    <tr>
+        <td align="right">مزایای نقدی مستمر : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_CashContinuousSalary").Enable(false).Min(0).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مزایای نقدی غیر مستمر : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_CashNonContinuousSalary").Enable(false).Min(0).Format("n0")</td>
+    </tr>
+    @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+    <tr>
+        <td align="right">مزایای غیر نقدی مستمر : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_NonCashContinuousSalary").Enable(false).Min(0).Format("n0")</td>
+    </tr>
+    <tr>
+        <td align="right">مزایای غیر نقدی غیر مستمر : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_NonCashNonContinuousSalary").Enable(false).Min(0).Format("n0")</td>
+    </tr>
+    @* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+    <tr>
+        <td align="right">مبلغ مالیات کل : </td>
+        <td align="left">@Html.Kendo().NumericTextBox().Name("SalaryCalculationsTax_TotalTaxPrice").Enable(false).Min(0).Format("n0")</td>
+    </tr>
+    <tr>
+        <td colspan="10" align="left">
+            <button type="button" onclick="SaveSalaryCalculationsTax()" class="k-button k-button-icontext k-primary" style="">ثبت محاسبه مالیات</button>
+        </td>
+    </tr>
+</table>
+
+<script>
+
+    function GetSalaryCalculationsTax() {
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/SalaryCalculationsTax/GetSalaryCalculationsTax/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+            type: 'POST'
+        }).always(function (result) {
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsTax_House").data("kendoNumericTextBox").value(result.House);
+            $("#SalaryCalculationsTax_Car").data("kendoNumericTextBox").value(result.Car);
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsTax_CashContinuousSalary").data("kendoNumericTextBox").value(result.CashContinuousSalary);
+            $("#SalaryCalculationsTax_CashNonContinuousSalary").data("kendoNumericTextBox").value(result.CashNonContinuousSalary);
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsTax_NonCashContinuousSalary").data("kendoNumericTextBox").value(result.NonCashContinuousSalary);
+            $("#SalaryCalculationsTax_NonCashNonContinuousSalary").data("kendoNumericTextBox").value(result.NonCashNonContinuousSalary);
+
+            //-------------------------------------------------------------------------------------------------
+
+            $("#SalaryCalculationsTax_TotalTaxPrice").data("kendoNumericTextBox").value(result.TotalTaxPrice);
+
+            //-------------------------------------------------------------------------------------------------
+        });
+
+    }
+
+
+    function SaveSalaryCalculationsTax() {
+        if (!ValidatePYM())
+            return;
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        //-------------------------------------------------------------------------------------------------
+
+        var House = $("#SalaryCalculationsTax_House").data("kendoNumericTextBox").value();
+        if (House == null || House == "") House = 0;
+
+        var Car = $("#SalaryCalculationsTax_Car").data("kendoNumericTextBox").value();
+        if (Car == null || Car == "") Car = 0;
+
+        var CashContinuousSalary = $("#SalaryCalculationsTax_CashContinuousSalary").data("kendoNumericTextBox").value();
+        if (CashContinuousSalary == null || CashContinuousSalary == "") CashContinuousSalary = 0;
+
+        var CashNonContinuousSalary = $("#SalaryCalculationsTax_CashNonContinuousSalary").data("kendoNumericTextBox").value();
+        if (CashNonContinuousSalary == null || CashNonContinuousSalary == "") CashNonContinuousSalary = 0;
+
+        //-------------------------------------------------------------------------------------------------
+
+        var NonCashContinuousSalary = $("#SalaryCalculationsTax_NonCashContinuousSalary").data("kendoNumericTextBox").value();
+        if (NonCashContinuousSalary == null || NonCashContinuousSalary == "") NonCashContinuousSalary = 0;
+
+        var NonCashNonContinuousSalary = $("#SalaryCalculationsTax_NonCashNonContinuousSalary").data("kendoNumericTextBox").value();
+        if (NonCashNonContinuousSalary == null || NonCashNonContinuousSalary == "") NonCashNonContinuousSalary = 0;
+
+        //-------------------------------------------------------------------------------------------------
+
+        var TotalTaxPrice = $("#SalaryCalculationsTax_TotalTaxPrice").data("kendoNumericTextBox").value();
+        if (TotalTaxPrice == null || TotalTaxPrice == "") TotalTaxPrice = 0;
+
+        //-------------------------------------------------------------------------------------------------
+
+        var Row = {
+            "PersonnelID": PersonnelID,
+            "Year": Year,
+            "Month": Month,
+
+            "House": House,
+            "Car": Car,
+            "CashContinuousSalary": CashContinuousSalary,
+            "CashNonContinuousSalary": CashNonContinuousSalary,
+
+            "NonCashContinuousSalary": NonCashContinuousSalary,
+            "NonCashNonContinuousSalary": NonCashNonContinuousSalary,
+
+            "TotalTaxPrice": TotalTaxPrice
+        };
+
+        $("#AjaxResult").load("/SalaryCalculationsTax/Create", Row, function (response, status, xhr) { GetSalaryCalculations(); GetSalaryCalculationsTax(); });
+
+    }
+</script>

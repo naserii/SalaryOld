@@ -1,0 +1,405 @@
+﻿@{
+    string CurrentController = Request.RequestContext.RouteData.Values["controller"].ToString();
+    string CurrentAction = Request.RequestContext.RouteData.Values["action"].ToString();
+    string ActiveWord = "active";
+    string Menu1 = "";
+    string Menu2 = "";
+    string Menu3 = "";
+    string Menu4 = "";
+    string Menu5 = "";
+    string Menu6 = "";
+    string Menu7 = "";
+}
+
+@{
+    switch (CurrentController)
+    {
+
+        case "PaymentOption":
+            Menu1 = "active";
+            break;
+        case "TaxExemption":
+            Menu1 = "active";
+            break;
+        case "TaxExemptionDetail":
+            Menu1 = "active";
+            break;
+        case "FunctionalFactor":
+            Menu1 = "active";
+            break;
+        case "RulingFactor":
+            Menu1 = "active";
+            break;
+        case "LegalFactor":
+            Menu1 = "active";
+            break;
+        case "HairType":
+            Menu1 = "active";
+            break;
+        case "DeducationDealType":
+            Menu1 = "active";
+            break;
+        case "JobsType":
+            Menu1 = "active";
+            break;
+        case "EmploymentSentence":
+            Menu1 = "active";
+            break;
+        case "LeaveCalculationSettings":
+            Menu1 = "active";
+            break;
+        case "InsuranceCalculationSettings":
+            Menu1 = "active";
+            break;
+        case "LeaveSetting":
+            Menu1 = "active";
+            break;
+        default:
+            Menu1 = "";
+            break;
+
+    }
+
+    switch (CurrentController)
+    {
+        case "PersonnelOption":
+            Menu2 = "active";
+            break;
+        case "PersonnelInsuranceOption":
+            Menu2 = "active";
+            break;
+        case "DeducationDeal":
+            Menu2 = "active";
+            break;
+        case "DeducationDealDetail":
+            Menu2 = "active";
+            break;
+        case "StaffingRulling":
+            Menu2 = "active";
+            break;
+        case "StaffingRullDetail":
+            Menu2 = "active";
+            break;
+        case "Personnels":
+            Menu2 = "active";
+            break;
+        case "User":
+            Menu2 = "active";
+            break;
+        case "UserActivities":
+            Menu2 = "active";
+            break;
+        default:
+            Menu2 = "";
+            break;
+
+    }
+
+
+    switch (CurrentController)
+    {
+        case "RecordFunction":
+            Menu3 = "active";
+            break;
+        case "PersonnelLeaves":
+            Menu3 = "active";
+            break;
+        case "SalaryCalculations":
+            Menu3 = "active";
+            break;
+        case "ConfirmSalaryCalculations":
+            Menu3 = "active";
+            break;
+    }
+}
+
+@{
+    switch (CurrentController)
+    {
+
+        case "Settlements":
+            Menu4 = "active";
+            break;
+        case "ConfirmSettlements":
+            Menu4 = "active";
+            break;
+    }
+}
+
+
+@{
+    switch (CurrentController)
+    {
+
+        case "AccountingSettings":
+            Menu5 = "active";
+            break;
+        case "SalaryCalculationsAccounting":
+            Menu5 = "active";
+            break;
+        case "SettlementsAccounting":
+            Menu5 = "active";
+            break;
+        case "DeducationDealAccounting":
+            Menu5 = "active";
+            break;
+    }
+}
+
+
+@{
+    switch (CurrentController)
+    {
+
+        case "DeducationDealReport":
+            Menu6 = "active";
+            break;
+    }
+}
+
+@{
+    switch (CurrentController)
+    {
+        case "SoftWareHelp":
+            Menu7 = "active";
+            break;
+        case "AboutSoftWare":
+            Menu7 = "active";
+            break;
+        case "AboutHico":
+            Menu7 = "active";
+            break;
+        case "ContactUs":
+            Menu7 = "active";
+            break;
+        case "SiteMap":
+            Menu7 = "active";
+            break;
+        default:
+            Menu7 = "";
+            break;
+
+    }
+}
+
+
+<aside class="main-sidebar">
+    <!-- sidebar: style can be found in sidebar.less -->
+    <section class="sidebar">
+        <!-- Sidebar user panel -->
+        @{
+            Base.ServiceLayer.ViewModels.UserViewModel user = HttpContext.Current.Session[AppConfiguration.UserSessionName] as Base.ServiceLayer.ViewModels.UserViewModel;
+            string FullName = user.NaturalPerson.Name + " " + user.NaturalPerson.Family;
+            if (FullName.Trim() == "")
+            {
+                FullName = user.UserName;
+            }
+
+            Base.ServiceLayer.PersonPictureWebAPIHelper pp_helper = new Base.ServiceLayer.PersonPictureWebAPIHelper();
+            List<Base.ServiceLayer.ViewModels.PersonPictureViewModel> pics = pp_helper.Select(user.NaturalPersonID);
+            string picAddress = "/Content/AdminLTE-RTL-master/dist/img/avatar5.png";
+            if (pics.Count > 0)
+            {
+                picAddress = "/PersonPicture/Show/" + pics[0].ID.ToString();
+            }
+        }
+        <div class="user-panel">
+            <div class="pull-right image">
+                <img src="@picAddress" class="img-circle" alt="User Image">
+            </div>
+            <div class="pull-left info">
+                <p>@FullName</p>
+                @*<a href="#"><i class="fa fa-circle text-success"></i> آنلاین</a>*@
+            </div>
+        </div>
+        <!-- search form -->
+        @*<form action="#" method="get" class="sidebar-form">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control" placeholder="جستوجو ...">
+                    <span class="input-group-btn">
+                        <button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa fa-search"></i></button>
+                    </span>
+                </div>
+            </form>*@
+        <!-- /.search form -->
+        <!-- sidebar menu: : style can be found in sidebar.less -->
+        <ul class="sidebar-menu">
+            <li class="header">ناوبری اصلی</li>
+
+            <li class="treeview @Menu1">
+                <a href="#">
+                    <i class="fa fa-industry"></i>
+                    <span>تعاریف سازمانی</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "PaymentOption") { @ActiveWord; } }">
+                        <a href="/PaymentOption"><i class="fa fa-tasks"></i>تنظیمات پرداخت</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "JobsType") { @ActiveWord; } }">
+                        <a href="/JobsType"><i class="fa fa-tasks"></i>انواع شغل</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "LegalFactor") { @ActiveWord; } }">
+                        <a href="/LegalFactor"><i class="fa fa-tasks"></i>عوامل حقوقی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "RulingFactor") { @ActiveWord; } }">
+                        <a href="/RulingFactor"><i class="fa fa-tasks"></i>عوامل حکمی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "FunctionalFactor") { @ActiveWord; } }">
+                        <a href="/FunctionalFactor"><i class="fa fa-tasks"></i>عوامل کارکردی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "HairType") { @ActiveWord; } }">
+                        <a href="/HairType"><i class="fa fa-tasks"></i>انواع استخدام</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "DeducationDealType") { @ActiveWord; } }">
+                        <a href="/DeducationDealType"><i class="fa fa-tasks"></i>انواع کسورات توافقی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "LeaveSetting") { @ActiveWord; } }">
+                        <a href="/LeaveSetting"><i class="fa fa-tasks"></i>تنظیمات مرخصی پرسنل</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "EmploymentSentence") { @ActiveWord; } }">
+                        <a href="/EmploymentSentence"><i class="fa fa-tasks"></i>حکم استخدامی پرسنل</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "LeaveCalculationSettings") { @ActiveWord; } }">
+                        <a href="/LeaveCalculationSettings"><i class="fa fa-tasks"></i>تنظیمات بازخرید مرخصی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "InsuranceCalculationSettings") { @ActiveWord; } }">
+                        <a href="/InsuranceCalculationSettings"><i class="fa fa-tasks"></i>تنظیمات محاسبه بیمه</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "TaxExemption" || CurrentController == "TaxExemptionDetail") { @ActiveWord; } }">
+                        <a href="/TaxExemption"><i class="fa fa-tasks"></i>معافیت های مالیاتی</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li class="treeview @Menu2">
+                <a href="#">
+                    <i class="fa fa-industry"></i>
+                    <span>تعاریف پرسنلی</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "PersonnelOption" || CurrentController == "PersonnelInsuranceOption") { @ActiveWord; } }">
+                        <a href="/PersonnelOption"><i class="fa fa-tasks"></i>تنظیمات پرسنلی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "DeducationDeal" || CurrentController == "DeducationDealDetail") { @ActiveWord; } }">
+                        <a href="/DeducationDeal"><i class="fa fa-tasks"></i>کسورات توافقی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "StaffingRulling" || CurrentController == "StaffingRullDetail") { @ActiveWord; } }">
+                        <a href="/StaffingRulling"><i class="fa fa-tasks"></i>حکم کارگزینی</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "Personnels") { @ActiveWord; } }">
+                        <a href="/Personnels"><i class="fa fa-users"></i>لیست پرسنل</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "User") { @ActiveWord; } }">
+                        <a href="/User"><i class="fa fa-users"></i>لیست کاربران</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "UserActivities") { @ActiveWord; } }">
+                        <a href="/UserActivities"><i class="fa fa-history"></i>سوابق کاربران</a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <li class="treeview @Menu3">
+                <a href="#">
+                    <i class="fa fa-industry"></i>
+                    <span>محاسبات حقوق</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "RecordFunction") { @ActiveWord; } }">
+                        <a href="/RecordFunction"><i class="fa fa-tasks"></i>ثبت کارکرد</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "PersonnelLeaves") { @ActiveWord; } }">
+                        <a href="/PersonnelLeaves"><i class="fa fa-tasks"></i>مرخصی پرسنل</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "SalaryCalculations") { @ActiveWord; } }">
+                        <a href="/SalaryCalculations"><i class="fa fa-tasks"></i>محاسبه حقوق</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "ConfirmSalaryCalculations") { @ActiveWord; } }">
+                        <a href="/ConfirmSalaryCalculations"><i class="fa fa-tasks"></i>لیست محاسبات حقوق</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="treeview @Menu4">
+                <a href="#">
+                    <i class="fa fa-industry"></i>
+                    <span>تسویه حساب</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "Settlements") { @ActiveWord; } }">
+                        <a href="/Settlements"><i class="fa fa-tasks"></i>تسویه حساب</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "ConfirmSettlements") { @ActiveWord; } }">
+                        <a href="/ConfirmSettlements"><i class="fa fa-tasks"></i>تایید تسویه حساب</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "SettlementsDeductionDeals") { @ActiveWord; } }">
+                        <a href="/SettlementsDeductionDeals"><i class="fa fa-tasks"></i>تسویه کسورات توافقی</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="treeview @Menu5">
+                <a href="#">
+                    <i class="glyphicon glyphicon-user"></i>
+                    <span>حسابداری</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "AccountingSettings") { @ActiveWord; } }">
+                        <a href="/AccountingSettings"><i class="fa fa-tasks"></i>تنظیمات سند حسابداری</a>
+                    </li>
+                    @*<li class="">
+                        <a href="#"><i class="fa fa-tasks"></i>صدور سند حسابداری تسویه حساب</a>
+                    </li>
+                    <li class="">
+                        <a href="#"><i class="fa fa-tasks"></i>صدور سند حسابداری تسویه کسورات توافقی</a>
+                    </li>*@
+                </ul>
+            </li>
+
+            <li class="treeview @Menu6">
+                <a href="#">
+                    <i class="glyphicon glyphicon-user"></i>
+                    <span>گزارشات</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "DeducationDealReport") { @ActiveWord; } }">
+                        <a href="/DeducationDealReport"><i class="fa fa-tasks"></i>لیست کسورات توافقی</a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class="treeview @Menu7">
+                <a href="#">
+                    <i class="glyphicon glyphicon-cog"></i>
+                    <span>تنظیمات</span><i class="fa fa-angle-left pull-left"></i>
+                </a>
+                <ul class="treeview-menu">
+                    <li class="@{ if (CurrentController == "SoftWareHelp") { @ActiveWord; } }">
+                        <a href="/SoftWareHelp"><i class="fa fa-building"></i>راهنمای نرم افزار</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "AboutSoftWare") { @ActiveWord; } }">
+                        <a href="/AboutSoftWare"><i class="fa fa-building"></i>درباره نرم افزار</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "AboutHico") { @ActiveWord; } }">
+                        <a href="/AboutHico"><i class="fa fa-building"></i>درباره هیکو</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "ContactUs") { @ActiveWord; } }">
+                        <a href="/ContactUs"><i class="fa fa-building"></i>تماس با ما</a>
+                    </li>
+                    <li class="@{ if (CurrentController == "SiteMap") { @ActiveWord; } }">
+                        <a href="/SiteMap"><i class="fa fa-building"></i>نقشه سایت</a>
+                    </li>
+                </ul>
+            </li>
+
+
+            @Html.Raw(Salary.MVCUI.Helper.ReportsUtiliy.GetReports())
+            @Html.Raw(UserLoginUtility.CreateSSOLinks())
+
+        </ul>
+        <input type="hidden" id="hidCurrentController" value="@CurrentController" />
+        <input type="hidden" id="hidCurrentAction" value="@CurrentAction" />
+    </section>
+    <!-- /.sidebar -->
+</aside>

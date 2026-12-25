@@ -1,0 +1,291 @@
+﻿@(Html.Kendo().Grid<Salary.Model.SettlementsLegalFactors>().Name("grdEydi")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model => model.Id(m => m.ID))
+        .Read(read => read.Action("GetList", "SettlementsLegalFactors").Data("grdEydi_Data"))
+        .Events(events => events.RequestEnd("grdEydi_OnRequestEnd"))
+    )
+    .AutoBind(false)
+    .Events(ev => ev.DataBound("grdEydi_OnDataBound"))
+    .Scrollable(s => s.Height(500))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdEydi_renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50).Hidden(true);
+        columns.Command(c => c.Custom("ویرایش").Click("Update_Eydi")).Width(100).Title("ویرایش");
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow_Eydi(#= ID #)'><span class=''></span>حذف</a>").Width(100).Title("حذف");
+
+        columns.ForeignKey(q => q.LegalFactorID, (System.Collections.IEnumerable)ViewData["LegalFactor"], "Value", "Title").Filterable(false).Width(200);
+        columns.Bound(q => q.Price).Format("{0:N0}").Filterable(false).Width(200);
+        columns.Bound(q => q.Description).Filterable(false).Width(200);
+    })
+    .ToolBar(toolbar => toolbar.Custom().Name("AddEydi").Text("<span class='k-icon k-add'></span>افزودن").HtmlAttributes(new { id = "AddEydi", onclick = "AddEydi()", href = "javascript:void(0)" }))
+)
+
+<div id="DivForm_Eydi" class="row hidden k-rtl">
+    @(Html.Kendo().Window()
+        .Name("window_Eydi")
+        .Title("")
+        .Draggable()
+        .Position(q => q.Top(100).Left(200))
+        .Width(600)
+        .Actions(actions => actions.Close())
+        .Content(@<text>
+            <input type="hidden" id="hidMode_Eydi" value="I" />
+            <input type="hidden" id="hidID_Eydi" value="" />
+            <div class="col-md-11 k-rtl">
+                <div class="form-group">
+                    @Html.Label("", "عامل حقوقی", new { @class = "required col-md-3" })
+                    @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .OptionLabel("انتخاب عامل حقوقی")
+                        .DataTextField("Title")
+                        .DataValueField("ID")
+                        .Name("LegalFactorID_Eydi")
+                        .Events(q => q.Change("LegalFactorID_Eydi_OnChange"))
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList3", "LegalFactor", new RouteValueDictionary() { { "TypeID", "2" } });
+                            });
+                        })
+                    )
+                    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('LegalFactorID_Eydi')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                    <a href="/LegalFactor" target="_blank">تعریف عامل حقوقی</a>
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "مبلغ", new { @class = "control-label col-md-3", style = "" })
+                    @Html.Kendo().NumericTextBox().Name("Price_Eydi").Format("n0").HtmlAttributes(new { style = "" })
+                </div>
+                <div class="form-group">
+                    @Html.Label("", "توضیحات", new { @class = "control-label col-md-3", style = "" })
+                    @Html.Kendo().TextBox().Name("Description_Eydi").HtmlAttributes(new { @class = "Status" })
+                </div>
+
+                <div class="text-center">
+                    <hr />
+                    <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="Save_Eydi()"><span class="k-icon k-update"></span>ثبت</a>
+                    <a class="k-button k-button-icontext k-grid-cancel" href="javascript:void(0)" onclick="CloseForm_Eydi()"><span class="k-icon k-cancel"></span>انصراف</a>
+                </div>
+            </div>
+            <br />
+        </text>)
+    )
+</div>
+
+
+<div id="modalWindow_Eydi" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow_Eydi()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow_Eydi()">خیر</button>
+    <input type="hidden" id="hidIDForDelete_Eydi" />
+</div>
+
+<script>
+    var grdEydi_GridRowNumber = 1;
+
+    function grdEydi_OnDataBound(e) {
+        grdEydi_GridRowNumber = 1;
+    }
+
+    function grdEydi_renderNumber(data) {
+        return grdEydi_GridRowNumber++;
+    }
+
+    function grdEydi_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            grdEydi_DataBind();
+        }
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#hidIDForDelete_Eydi").val("");
+    });
+
+    function CloseDeleteWindow_Eydi() {
+        $("#hidIDForDelete_Eydi").val("");
+        var wnd = $("#modalWindow_Eydi").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+    }
+
+    function DeleteRow_Eydi() {
+        var jqxhr = $.ajax({
+            url: "/SettlementsLegalFactors/Destroy/" + $("#hidIDForDelete_Eydi").val(),
+            type: 'POST'
+        }).always(function (result) {
+            CloseDeleteWindow_Eydi();
+            grdEydi_DataBind();
+            $("#AjaxResult").html(result.responseText);
+        });
+    }
+
+    function ShowDeleteWindow_Eydi(ID) {
+        $("#hidIDForDelete_Eydi").val(ID);
+        var wnd = $("#modalWindow_Eydi").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+        wnd.center().open();
+    }
+</script>
+
+<script>
+    function grdEydi_Data() {
+        return {
+            PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+            Year: $("#Year").data("kendoDropDownList").value(),
+            Month: $("#Month").data("kendoDropDownList").value(),
+            TypeID: 2
+        }
+    }
+
+    function grdEydi_DataBind() {
+        var grdEydi = $('#grdEydi').data('kendoGrid');
+        grdEydi.dataSource.read();
+        GetSettlements();
+    }
+</script>
+
+<script>
+
+    function LegalFactorID_Eydi_OnChange() {
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+        var LegalFactorID = $("#LegalFactorID_Eydi").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/SettlementsLegalFactors/GetPrice/0?LegalFactorID=" + LegalFactorID + "&PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+            type: 'POST'
+        }).always(function (result) {
+            if(result != "-1"){
+                var typid = result.split(';')[0];
+                var price = result.split(';')[1];
+                var Price_Eydi = $("#Price_Eydi").data("kendoNumericTextBox");
+                Price_Eydi.value(price);
+                Price_Eydi.enable();
+                if (typid == 2) {
+                    Price_Eydi.enable(false);
+                }
+            }
+            else{
+                noty({ text: "لطفا تنظیمات حکم استخدامی پرسنل و تنظیمات حکم کارگزینی را انجام دهید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            }
+
+        });
+    }
+
+</script>
+
+<script>
+    function CloseForm_Eydi() {
+        $("#window_Eydi").data("kendoWindow").close();
+        $("#DivForm_Eydi").addClass("hidden");
+    }
+
+    function OpenForm_Eydi() {
+        $("#DivForm_Eydi").removeClass("hidden");
+        $("#window_Eydi").data("kendoWindow").center();
+        $("#window_Eydi").data("kendoWindow").open();
+    }
+
+    function AddEydi() {
+        if (!ValidatePYM())
+            return;
+
+        $("#hidMode_Eydi").val("I");
+
+        $("#Description_Eydi").val("");
+
+        var Price_Eydi = $("#Price_Eydi").data("kendoNumericTextBox");
+        Price_Eydi.value(0);
+        Price_Eydi.enable();
+
+        var LegalFactorID_Eydi = $("#LegalFactorID_Eydi").data("kendoDropDownList");
+        LegalFactorID_Eydi.value("");
+
+        OpenForm_Eydi();
+    }
+
+    function Update_Eydi(e) {
+        e.preventDefault();
+        var grid = $("#grdEydi").data("kendoGrid");
+        var row = $(e.currentTarget).closest("tr");
+        var dataItem = grid.dataItem(row);
+
+        $("#hidID_Eydi").val(dataItem.ID);
+        $("#hidMode_Eydi").val("U");
+
+        $("#Description_Eydi").val(dataItem.Description);
+
+        var Price_Eydi = $("#Price_Eydi").data("kendoNumericTextBox");
+        Price_Eydi.value(dataItem.Price);
+        Price_Eydi.enable(false);
+
+        var LegalFactorID_Eydi = $("#LegalFactorID_Eydi").data("kendoDropDownList");
+        LegalFactorID_Eydi.value(dataItem.LegalFactorID);
+
+        OpenForm_Eydi();
+    }
+
+    function Save_Eydi() {
+        $.noty.closeAll();
+        var Mode = $("#hidMode_Eydi").val();
+        var IsValid = true;
+
+        var Description = $("#Description_Eydi").val();
+
+        var Price_Eydi = $("#Price_Eydi").data("kendoNumericTextBox");
+        var Price = Price_Eydi.value();
+
+        var LegalFactorID_Eydi = $("#LegalFactorID_Eydi").data("kendoDropDownList");
+        var LegalFactorID = LegalFactorID_Eydi.value();
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        if (LegalFactorID === "") {
+            noty({ text: "عامل حقوقی را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (IsValid && Mode == "I") {
+
+            var Row = {
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "Price": Price,
+                "LegalFactorID": LegalFactorID,
+                "TypeID": 2
+            };
+
+            $("#AjaxResult").load("/SettlementsLegalFactors/Create", Row, function (response, status, xhr) { grdEydi_DataBind(); CloseForm_Eydi(); });
+
+        }
+        else if (IsValid && Mode == "U") {
+            var ID = parseInt($("#hidID_Eydi").val());
+
+            var Row = {
+                "ID": ID,
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "Price": Price,
+                "LegalFactorID": LegalFactorID,
+                "TypeID": 2
+            };
+
+            $("#AjaxResult").load("/SettlementsLegalFactors/Update", Row, function (response, status, xhr) { grdEydi_DataBind(); CloseForm_Eydi(); });
+
+        }
+
+
+    }
+</script>

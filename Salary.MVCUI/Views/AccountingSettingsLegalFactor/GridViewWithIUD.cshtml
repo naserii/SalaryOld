@@ -1,0 +1,151 @@
+﻿<div class="k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.AccountingSettingsLegalFactor>().Name("grdAccountingSettingsLegalFactor")
+        .DataSource(dataSource => dataSource.Ajax().Model(model => { model.Id(q => q.ID); })
+            .Read(read => read.Action("GetList", "AccountingSettingsLegalFactor"))
+            .Create(create => create.Action("Create", "AccountingSettingsLegalFactor"))
+            .Update(up => up.Action("Update", "AccountingSettingsLegalFactor"))
+            .Destroy(destroy => destroy.Action("Destroy", "AccountingSettingsLegalFactor"))
+            .Events(events => events.RequestEnd("grdAccountingSettingsLegalFactor_OnRequestEnd"))
+            )
+    .Events(ev => ev.DataBound("grdAccountingSettingsLegalFactor_OnDataBound"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdAccountingSettingsLegalFactor_renderNumber(data) #").Title("ردیف").Width(70);
+        columns.Bound(q => q.ID).Width(200).Hidden(true);
+        columns.ForeignKey(q => q.moeinID, (System.Collections.IEnumerable)ViewData["Moeins"], "Value", "Title").Width(200).EditorTemplateName("ddlMoeinAccounts");
+        columns.ForeignKey(q => q.LegalFactorID, (System.Collections.IEnumerable)ViewData["LegalFactor"], "Value", "Title").Width(200).EditorTemplateName("ddlLegalFactor");
+
+        columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width(100)
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("AccountingSettingsLegalFactor", "Update"))
+            .Hidden(!PermissionsUtility.UserHasPermission("AccountingSettingsLegalFactor", "Update"));
+
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='AccountingSettingsLegalFactor_ShowDeleteWindow(#= ID #)'><span class=''></span>حذف</a>")
+            .Width(100).Title("حذف")
+            .Hidden(!PermissionsUtility.UserHasPermission("AccountingSettingsLegalFactor", "Destroy"))
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("AccountingSettingsLegalFactor", "Destroy"));
+    })
+    .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("AccountingSettingsLegalFactor", "Create") }))
+    .Editable(ed => ed.Mode(GridEditMode.InLine).DisplayDeleteConfirmation(false))
+    .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+    {
+        msg.Display("نمایش  {1}-{0}  از  {2}");
+        msg.Empty("خالی");
+        msg.First("اول");
+        msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+        msg.Last("آخر");
+        msg.MorePages("بیشتر");
+        msg.Next("بعدی");
+        msg.Of("از");
+        msg.Page("صفحه");
+        msg.Previous("قبلی");
+        msg.Refresh("بارگزاری");
+    }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+<div id="modalWindow_AccountingSettingsLegalFactor" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="AccountingSettingsLegalFactor_DeleteRow()">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="AccountingSettingsLegalFactor_CloseDeleteWindow()">خیر</button>
+    <input type="hidden" id="AccountingSettingsLegalFactor_hidIDForDelete" />
+</div>
+
+<script>
+    $(document).ready(function () {
+        $("#AccountingSettingsLegalFactor_hidIDForDelete").val("");
+        var wnd = $("#modalWindow_AccountingSettingsLegalFactor").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+    });
+
+    function AccountingSettingsLegalFactor_DeleteRow() {
+
+        $("#AjaxResult").load("/AccountingSettingsLegalFactor/Destroy/" + $("#AccountingSettingsLegalFactor_hidIDForDelete").val(), function () {
+            $("#AccountingSettingsLegalFactor_hidIDForDelete").val("");
+            var grid = $('#grdAccountingSettingsLegalFactor').data('kendoGrid');
+            grid.dataSource.read();
+            AccountingSettingsLegalFactor_CloseDeleteWindow();
+        });
+    }
+
+    function AccountingSettingsLegalFactor_CloseDeleteWindow() {
+        var DeleteWindow = $("#modalWindow_AccountingSettingsLegalFactor").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        DeleteWindow.close();
+    }
+
+    function AccountingSettingsLegalFactor_ShowDeleteWindow(ID, IsLegal) {
+        $("#AccountingSettingsLegalFactor_hidIDForDelete").val(ID);
+        var DeleteWindow = $("#modalWindow_AccountingSettingsLegalFactor").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        DeleteWindow.center().open();
+    }
+
+    // ردیف گرید GridRowNumber
+    var grdAccountingSettingsLegalFactor_GridRowNumber = 1;
+
+    function grdAccountingSettingsLegalFactor_OnDataBound(e) {
+        grdAccountingSettingsLegalFactor_GridRowNumber = 1;
+    }
+
+    function grdAccountingSettingsLegalFactor_renderNumber(data) {
+        return grdAccountingSettingsLegalFactor_GridRowNumber++;
+    }
+
+    function grdAccountingSettingsLegalFactor_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            var grid = $('#grdAccountingSettingsLegalFactor').data('kendoGrid');
+            grid.dataSource.read();
+        }
+
+        @{string js = PermissionsUtility.UserHasPermissionForGridAdd("AccountingSettingsLegalFactor", "Create"); }
+        var cls = '@js';
+        $("a[href='/AccountingSettingsLegalFactor/Create']").addClass(cls);
+    }
+</script>

@@ -1,0 +1,24 @@
+﻿@model Salary.Model.StaffingRullDetail
+
+@Html.HiddenFor(q => q.ID)
+
+
+<div class="form-group">
+    @Html.LabelFor(q => q.RulingFactorID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.RulingFactorID)
+                                    .Filter(FilterType.Contains)
+                                    .DataTextField("Title")
+                                    .DataValueField("ID")
+                                    .OptionLabel("نوع عامل حکمی")
+                                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "RulingFactor"); }); })
+    )
+    @Html.ValidationMessageFor(q => q.RulingFactorID)
+    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('RulingFactorID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.Amount, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.Amount).Min(0).Max(9999999999).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Amount)
+
+</div>

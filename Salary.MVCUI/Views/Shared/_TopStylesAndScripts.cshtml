@@ -1,0 +1,106 @@
+﻿  <!-- Tell the browser to be responsive to screen width -->
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<!-- Bootstrap 3.3.4 -->
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/bootstrap/css/bootstrap.min.css")">
+<!-- Font Awesome -->
+<link rel="stylesheet" href="@Url.Content("~/Content/font-awesome.min.css")" />
+<!-- Ionicons 2.0.0 -->
+<link rel="stylesheet" href="@Url.Content("~/Content/ionicons.min.css")" />
+<!-- Theme style -->
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/css/AdminLTE.css")">
+<!-- AdminLTE Skins. Choose a skin from the css/skins
+     folder instead of downloading all of them to reduce the load. -->
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/css/skins/_all-skins.min.css")">
+<!-- iCheck -->
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/iCheck/flat/blue.css")">
+<!-- Morris chart -->
+@*<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/morris/morris.css")">*@
+<!-- jvectormap -->
+@*<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/jvectormap/jquery-jvectormap-1.2.2.css")">*@
+<!-- Date Picker -->
+@*<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/datepicker/datepicker3.css")">*@
+<!-- Daterange picker -->
+@*<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/daterangepicker/daterangepicker-bs3.css")">*@
+<!-- bootstrap wysihtml5 - text editor -->
+@*<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css")">*@
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/fonts/fonts-fa.css")">
+<link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/css/bootstrap-rtl.min.css")">
+<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+<!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+<!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+<![endif]-->
+@* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+<link href="@Url.Content("~/Content/multiple-select.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.common.min.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.mobile.all.min.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.dataviz.min.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.default.min.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.dataviz.default.min.css")" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/kendo/2015.3.1111/kendo.rtl.min.css")" rel="stylesheet" type="text/css" />
+@* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx *@
+
+<!-- jQuery 2.1.4 -->
+<script src="@Url.Content("~/Scripts/jquery-2.2.0.min.js")"></script>
+
+<style>
+    .required::after {
+        content: "*";
+        color: red;
+    }
+
+    .field-validation-error {
+        color: red;
+    }
+
+    .logo * {
+        font-family: "WMitra",sans-serif;
+        font-weight: bold;
+    }
+
+    /*.k-button > .k-icon {
+        left: 7px;
+        position: relative;
+    }*/
+
+    .k-icon {
+        /*vertical-align: middle !important;*/
+    }
+
+    .k-block, .k-widget {
+        line-height: inherit !important;
+    }
+
+    .divWaiting {
+        position: fixed;
+        background-color: #808080;
+        z-index: 2147483647 !important;
+        opacity: 0.9;
+        overflow: hidden;
+        text-align: center;
+        top: 0;
+        left: 0;
+        min-height: 100%;
+        height: 100%;
+        width: 100%;
+    }
+
+    .divWaiting2 {
+        position: relative;
+        vertical-align: central;
+        opacity: 1;
+        min-height: 50%;
+        width: 100%;
+        top: calc(30%);
+        background-image: url(/Content/images/progress.png);
+        background-repeat: no-repeat;
+        background-position: center;
+    }
+
+        .divWaiting2 > img {
+            left: calc(50% - 16px);
+            position: absolute;
+            top: 35%;
+        }
+</style>

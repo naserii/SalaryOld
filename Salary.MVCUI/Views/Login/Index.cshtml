@@ -1,0 +1,138 @@
+﻿@{
+    ViewBag.Title = "";
+    Layout = null;
+
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>حقوق و دستمزد | ورود</title>
+    <!-- Tell the browser to be responsive to screen width -->
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <!-- Bootstrap 3.3.4 -->
+    <link rel="stylesheet" href="@Url.Content("~/Content/font-awesome.min.css")" />
+    <link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/bootstrap/css/bootstrap.min.css")">
+    <!-- Font Awesome -->
+    <!-- Theme style -->
+    <link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/css/AdminLTE.css")">
+    <!-- iCheck -->
+    <link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/fonts/fonts-fa.css")">
+    <link rel="stylesheet" href="@Url.Content("~/Content/AdminLTE-RTL-master/dist/css/bootstrap-rtl.min.css")">
+</head>
+<body class="login-page">
+    <div class="login-box">
+        <div class="login-logo">
+            <a href="http://hico.ir/">
+                نرم افزار حقوق و دستمزد
+                <br />
+                شرکت فنی مهندسی هیکو
+            </a>
+        </div>
+        <!-- /.login-logo -->
+        <div class="login-box-body">
+            <p class="login-box-msg">ورود به سیستم</p>
+            <form id="loginForm">
+                <div class="form-group has-feedback">
+                    <input type="text" id="UserNameForLogin" class="form-control" placeholder="نام کاربری">
+                    <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
+                </div>
+                <div class="form-group has-feedback">
+                    <input type="password" id="PasswordForLogin" class="form-control" placeholder="رمز عبور">
+                    <span class="glyphicon glyphicon-lock form-control-feedback"></span>
+                </div>
+                <div class="row">
+                    <div class="col-xs-8">
+                        <div class="checkbox icheck">
+                            <label>
+                                <input type="checkbox">
+                                مرا به خاطر بسپار
+                            </label>
+                        </div>
+                    </div>
+                    <!-- /.col -->
+                    <div class="col-xs-4" id="DivButton">
+                        <button id="loginBtn" class="btn btn-primary btn-block btn-flat">ورود</button>
+                    </div>
+                    <!-- /.col -->
+                </div>
+            </form>
+
+        </div>
+        <!-- /.login-box-body -->
+    </div>
+    <!-- /.login-box -->
+    <!-- jQuery 2.1.4 -->
+    <script src="@Url.Content("~/Scripts/jquery-2.2.0.min.js")"></script>
+    <!-- Bootstrap 3.3.4 -->
+    <script src="@Url.Content("~/Content/AdminLTE-RTL-master/bootstrap/js/bootstrap.min.js")"></script>
+    <!-- iCheck -->
+
+    <script src="@Url.Content("~/Scripts/AjaxForm/jquery.form.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/Noty/jquery.noty.packaged.min.js")"></script>
+    <script>
+
+        $(document).ready(function () {
+            $("#loginBtn").click(function (e) {
+                e.preventDefault();
+                if ($("#UserNameForLogin").val() == "" || $("#PasswordForLogin").val() == "") {
+                    $.noty.closeAll();
+                    noty({
+                        text: "لطفا نام کاربری و کلمه عبور را وارد نمایید"
+                        , type: 'error'
+                        , layout: "center"
+                    });
+                }
+                else {
+                    $("#DivButton").html("<img src='/Content/images/Loading.gif' />");
+
+                    $.ajax({
+                        url: '/Login/Authenticate',
+                        type: 'post',
+                        data: {
+                            userName: $("#UserNameForLogin").val(),
+                            password: $("#PasswordForLogin").val()
+                        },
+                        success: function (data) {
+                            $("#DivButton").html("<button id='loginBtn' class='btn btn-primary btn-block btn-flat'>ورود</button>");
+                            //console.log(data.MessageType);
+                            if (data.MessageType != 0) {
+                                $.noty.closeAll();
+                                noty({
+                                    text: "نام کاربری یا رمز عبور اشتباه می باشد"
+                                    , type: data.MessageType == 0 ? 'success' : 'error'
+                                    , layout: "center"
+                                });
+                            }
+                            else {
+                                window.location.href = '@Html.Raw(Url.Action("Index", "Home", new { }))'
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        $(document).ready(function () {
+            var date = new Date();
+            var str = date.toString();
+            var timezone = str.split(" ")[5];
+            var timelocation = str.substring(str.indexOf("("));
+            var screensize = screen.width + "*" + screen.height
+
+            $.ajax({
+                type: "POST",
+                url: "/Login/SaveInfo",
+                data: { timezone: timezone, timelocation: timelocation, screensize: screensize },
+                success: function (response) {
+                    //var d = new Date();
+                    //d.setTime(d.getTime() + (30 * 24 * 60 * 60 * 1000));
+                    //var expires = "expires=" + d.toUTCString();
+                    //document.cookie = "L1=" + response + "; " + expires + "; path=/";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

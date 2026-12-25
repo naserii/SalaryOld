@@ -1,0 +1,154 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{4B5181D4-2A4A-477B-8FA7-9ADB902CF7A0}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Salary.Model</RootNamespace>
+    <AssemblyName>Salary.Model</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.2\lib\net45\EntityFramework.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.1.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="log4net, Version=2.0.7.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
+      <HintPath>..\packages\log4net.2.0.7\lib\net45-full\log4net.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DomainModels\Config\AccountingDocInfoConfig.cs" />
+    <Compile Include="DomainModels\Config\AccountingSettingsConfig.cs" />
+    <Compile Include="DomainModels\Config\AccountingSettingsDeductionDealConfig.cs" />
+    <Compile Include="DomainModels\POCO\AccountingDocInfo.cs" />
+    <Compile Include="DomainModels\POCO\AccountingSettingsDeductionDeal.cs" />
+    <Compile Include="DomainModels\POCO\AccountingSettingsLegalFactor.cs" />
+    <Compile Include="DomainModels\Config\AccountingSettingsLegalFactorConfig.cs" />
+    <Compile Include="DomainModels\Config\DBLogConfig.cs" />
+    <Compile Include="DomainModels\Config\DeducationDealConfig.cs" />
+    <Compile Include="DomainModels\Config\DeducationDealDetailConfig.cs" />
+    <Compile Include="DomainModels\Config\DeducationDealTypeConfig.cs" />
+    <Compile Include="DomainModels\Config\EmploymentSentenceConfig.cs" />
+    <Compile Include="DomainModels\Config\FunctionalFactorConfig.cs" />
+    <Compile Include="DomainModels\Config\HairTypeConfig.cs" />
+    <Compile Include="DomainModels\Config\InsuranceCalculationSettingsConfig.cs" />
+    <Compile Include="DomainModels\Config\JobsTypeConfig.cs" />
+    <Compile Include="DomainModels\Config\LeaveCalculationSettingsConfig.cs" />
+    <Compile Include="DomainModels\Config\LeaveSettingConfig.cs" />
+    <Compile Include="DomainModels\Config\LegalFactorConfig.cs" />
+    <Compile Include="DomainModels\Config\PaymentOptionConfig.cs" />
+    <Compile Include="DomainModels\Config\PermissionsConfig.cs" />
+    <Compile Include="DomainModels\Config\PersonnelInsuranceOptionConfig.cs" />
+    <Compile Include="DomainModels\Config\PersonnelLeavesConfig.cs" />
+    <Compile Include="DomainModels\Config\PersonnelOptionConfig.cs" />
+    <Compile Include="DomainModels\Config\RecordFunctionConfig.cs" />
+    <Compile Include="DomainModels\Config\RulingFactorConfig.cs" />
+    <Compile Include="DomainModels\Config\SalaryCalculationsConfig.cs" />
+    <Compile Include="DomainModels\Config\SalaryCalculationsDeductionDealsConfig.cs" />
+    <Compile Include="DomainModels\Config\SalaryCalculationsInsuranceConfig.cs" />
+    <Compile Include="DomainModels\Config\SalaryCalculationsLegalFactorsConfig.cs" />
+    <Compile Include="DomainModels\Config\SalaryCalculationsTaxConfig.cs" />
+    <Compile Include="DomainModels\Config\SecurityObjectsConfig.cs" />
+    <Compile Include="DomainModels\Config\SettlementsConfig.cs" />
+    <Compile Include="DomainModels\Config\SettlementsDeductionDealsConfig.cs" />
+    <Compile Include="DomainModels\Config\SettlementsLeavesConfig.cs" />
+    <Compile Include="DomainModels\Config\SettlementsLegalFactorsConfig.cs" />
+    <Compile Include="DomainModels\Config\StaffingRullDetailConfig.cs" />
+    <Compile Include="DomainModels\Config\StaffingRullingConfig.cs" />
+    <Compile Include="DomainModels\Config\TaxExemptionConfig.cs" />
+    <Compile Include="DomainModels\Config\TaxExemptionDetailConfig.cs" />
+    <Compile Include="DomainModels\Config\TypeManagementConfig.cs" />
+    <Compile Include="DomainModels\Context.cs" />
+    <Compile Include="DomainModels\DBLogger.cs" />
+    <Compile Include="DomainModels\POCO\AccountingSettings.cs" />
+    <Compile Include="DomainModels\POCO\DBLog.cs" />
+    <Compile Include="DomainModels\POCO\DeducationDeal.cs" />
+    <Compile Include="DomainModels\POCO\DeducationDealDetail.cs" />
+    <Compile Include="DomainModels\POCO\DeducationDealType.cs" />
+    <Compile Include="DomainModels\POCO\EmploymentSentence.cs" />
+    <Compile Include="DomainModels\POCO\FunctionalFactor.cs" />
+    <Compile Include="DomainModels\POCO\HairType.cs" />
+    <Compile Include="DomainModels\POCO\InsuranceCalculationSettings.cs" />
+    <Compile Include="DomainModels\POCO\JobsType.cs" />
+    <Compile Include="DomainModels\POCO\LeaveCalculationSettings.cs" />
+    <Compile Include="DomainModels\POCO\LeaveSetting.cs" />
+    <Compile Include="DomainModels\POCO\LegalFactor.cs" />
+    <Compile Include="DomainModels\POCO\PaymentOption.cs" />
+    <Compile Include="DomainModels\POCO\Permissions.cs" />
+    <Compile Include="DomainModels\POCO\PersonnelInsuranceOption.cs" />
+    <Compile Include="DomainModels\POCO\PersonnelLeaves.cs" />
+    <Compile Include="DomainModels\POCO\PersonnelOption.cs" />
+    <Compile Include="DomainModels\POCO\RecordFunction.cs" />
+    <Compile Include="DomainModels\POCO\RulingFactor.cs" />
+    <Compile Include="DomainModels\POCO\SalaryCalculations.cs" />
+    <Compile Include="DomainModels\POCO\SalaryCalculationsDeductionDeals.cs" />
+    <Compile Include="DomainModels\POCO\SalaryCalculationsInsurance.cs" />
+    <Compile Include="DomainModels\POCO\SalaryCalculationsLegalFactors.cs" />
+    <Compile Include="DomainModels\POCO\SalaryCalculationsTax.cs" />
+    <Compile Include="DomainModels\POCO\SecurityObjects.cs" />
+    <Compile Include="DomainModels\POCO\Settlements.cs" />
+    <Compile Include="DomainModels\POCO\SettlementsDeductionDeals.cs" />
+    <Compile Include="DomainModels\POCO\SettlementsLeaves.cs" />
+    <Compile Include="DomainModels\POCO\SettlementsLegalFactors.cs" />
+    <Compile Include="DomainModels\POCO\StaffingRullDetail.cs" />
+    <Compile Include="DomainModels\POCO\StaffingRulling.cs" />
+    <Compile Include="DomainModels\POCO\TaxExemption.cs" />
+    <Compile Include="DomainModels\POCO\TaxExemptionDetail.cs" />
+    <Compile Include="DomainModels\POCO\TypeManagement.cs" />
+    <Compile Include="Logger.cs" />
+    <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

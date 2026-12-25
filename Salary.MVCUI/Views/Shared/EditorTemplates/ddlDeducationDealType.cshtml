@@ -1,0 +1,9 @@
+﻿@(Html.Kendo().DropDownList()
+    .Name("DeducationDealTypeID")
+    .DataTextField("Title")
+    .DataValueField("Value")
+    .OptionLabel("انتخاب نوع کسورات")
+    .Filter(FilterType.Contains)
+    .BindTo((System.Collections.IEnumerable)ViewData["DeducationDealType"])
+)
+

@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6043EE3C-1FA9-4618-8D6A-337AB636564E}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Base.ServiceLayer</RootNamespace>
+    <AssemblyName>Base.ServiceLayer</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Hico.Common">
+      <HintPath>..\..\..\HICO_WebTool\ToolsProject\ToolsProject.MVCUI\bin\Hico.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.9.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Net.Http.Formatting, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\4.DLL\System.Net.Http.Formatting 5.2.3.0\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ActivityTypeWebAPIHelper.cs" />
+    <Compile Include="CityWebAPIHelper.cs" />
+    <Compile Include="CompanyAttachmentWebAPIHelper.cs" />
+    <Compile Include="CompanyWebAPIHelper.cs" />
+    <Compile Include="CountryWebAPIHelper.cs" />
+    <Compile Include="CustomerGroupWebAPIHelper.cs" />
+    <Compile Include="DailyHourWorkWebAPIHelper.cs" />
+    <Compile Include="DBLogsWebAPIHelper.cs" />
+    <Compile Include="GridSettingsWebAPIHelper.cs" />
+    <Compile Include="HolidayWebAPIHelper.cs" />
+    <Compile Include="LegalNaturalTypeWebAPIHelper.cs" />
+    <Compile Include="LegalPersonWebAPIHelper.cs" />
+    <Compile Include="LogUserWebAPIHelper.cs" />
+    <Compile Include="ModuleWebAPIHelper.cs" />
+    <Compile Include="NaturalPersonWebAPIHelper.cs" />
+    <Compile Include="NaturalPersonWorkHistoryWebAPIHelper.cs" />
+    <Compile Include="OrganizationCalenderWebAPIHelper.cs" />
+    <Compile Include="OrganizationChartWebAPIHelper.cs" />
+    <Compile Include="OrganizationPositionWebAPIHelper.cs" />
+    <Compile Include="OrganizationRoleWebAPIHelper.cs" />
+    <Compile Include="PermissionWebAPIHelper.cs" />
+    <Compile Include="PersonAdditionalInfoWebAPIHelper.cs" />
+    <Compile Include="PersonAttachmentWebAPIHelper.cs" />
+    <Compile Include="PersonPictureWebAPIHelper.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ProviderWebAPIHelper.cs" />
+    <Compile Include="ProvinceWebAPIHelper.cs" />
+    <Compile Include="SecurityObjectsWebAPIHelper.cs" />
+    <Compile Include="UserLoginsWebAPIHelper.cs" />
+    <Compile Include="UserWebAPIHelper.cs" />
+    <Compile Include="ViewModels\ActivityTypeViewModel.cs" />
+    <Compile Include="ViewModels\CityViewModel.cs" />
+    <Compile Include="ViewModels\CompanyAttachmentViewModel.cs" />
+    <Compile Include="ViewModels\CompanyViewModel.cs" />
+    <Compile Include="ViewModels\CountryViewModel.cs" />
+    <Compile Include="ViewModels\CustomerGroupViewModel.cs" />
+    <Compile Include="ViewModels\DailyHourWorkViewModel.cs" />
+    <Compile Include="ViewModels\DataBaseTables.cs" />
+    <Compile Include="ViewModels\DBLogsViewModel.cs" />
+    <Compile Include="ViewModels\GridSettingsViewModel.cs" />
+    <Compile Include="ViewModels\HolidayViewModel.cs" />
+    <Compile Include="ViewModels\LegalNaturalTypeViewModel.cs" />
+    <Compile Include="ViewModels\LegalPersonViewModel.cs" />
+    <Compile Include="ViewModels\LogUserViewModel.cs" />
+    <Compile Include="ViewModels\ModuleViewModel.cs" />
+    <Compile Include="ViewModels\NaturalPersonViewModel.cs" />
+    <Compile Include="ViewModels\NaturalPersonWorkHistoryViewModel.cs" />
+    <Compile Include="ViewModels\OrganizationCalenderViewModel.cs" />
+    <Compile Include="ViewModels\OrganizationChartViewModel.cs" />
+    <Compile Include="ViewModels\OrganizationPositionViewModel.cs" />
+    <Compile Include="ViewModels\OrganizationRoleViewModel.cs" />
+    <Compile Include="ViewModels\OrganizationRoleViewModel2.cs" />
+    <Compile Include="ViewModels\PermissionViewModel.cs" />
+    <Compile Include="ViewModels\PersonAdditionalInfoViewModel.cs" />
+    <Compile Include="ViewModels\PersonAttachmentViewModel.cs" />
+    <Compile Include="ViewModels\PersonPictureViewModel.cs" />
+    <Compile Include="ViewModels\ProviderViewModel.cs" />
+    <Compile Include="ViewModels\ProvinceViewModel.cs" />
+    <Compile Include="ViewModels\SecurityObjectsViewModel.cs" />
+    <Compile Include="ViewModels\UserLoginsViewModel.cs" />
+    <Compile Include="ViewModels\UserViewModel.cs" />
+    <Compile Include="ViewModels\WeekHourWorkViewModel.cs" />
+    <Compile Include="ViewModels\WorkShiftViewModel.cs" />
+    <Compile Include="WeekHourWorkWebAPIHelper.cs" />
+    <Compile Include="WorkShiftWebAPIHelper.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Message\Message.csproj">
+      <Project>{2b7842a4-c8b8-4466-be98-8aae14e34ae5}</Project>
+      <Name>Message</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

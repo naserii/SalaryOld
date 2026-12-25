@@ -1,0 +1,200 @@
+﻿
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        ثبت تسویه حساب
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تسویه حساب</a></li>
+        <li class="active"><a href="/Settlements">تسویه حساب</a></li>
+        <li class="active">ثبت تسویه حساب</li>
+    </ol>
+}
+
+<style>
+    .form-group {
+        margin-right: 0px !important;
+        margin-left: 0px !important;
+    }
+
+    .control-label {
+    }
+</style>
+
+<div class="col-md-12 k-rtl" style="margin:10px 0px;">
+    @Html.Partial("PYM")
+</div>
+
+
+<div class="col-md-12 k-rtl" style="margin:10px 0px;">
+    <table>
+        <tr>
+            <td align="right">جمع حقوق و مزایای پرداختی : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("Settlements_Payable").Enable(false).Format("n0")</td>
+
+            <td align="right">جمع کسورات : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("Settlements_Deduction").Enable(false).Format("n0")</td>
+
+            <td align="right">خالص پرداختی : </td>
+            <td style="width:200px;">@Html.Kendo().TextBox().Name("Settlements_NetPayable").Enable(false).Format("n0")</td>
+        </tr>
+    </table>
+</div>
+
+<div class="col-md-12 k-rtl">
+    @(Html.Kendo().TabStrip().Name("tabstrip").SelectedIndex(0).Animation(a => { a.Enable(false); a.Open(config => config.Fade(0).Duration(AnimationDuration.Fast)); })
+    .Items(tabstrip =>
+    {
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    tabstrip.Add().Text("مرخصی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <table>
+            <tr>
+                <td align="right" style="width:200px;">طلب مرخصی روز : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_QuestLeaveDay").Enable(false)</td>
+
+                <td align="right">طلب مرخصی ساعت : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_QuestLeaveHour").Enable(false)</td>
+
+                <td align="right">طلب مرخصی دقیقه : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_QuestLeaveMin").Enable(false)</td>
+            </tr>
+        </table>
+        @Html.Partial("~/Views/SettlementsLeaves/Leave.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("سنوات").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SettlementsLegalFactors/Sanawat.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("عیدی").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        @Html.Partial("~/Views/SettlementsLegalFactors/Eydi.cshtml")
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("مالیات").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <table>
+            <tr>
+                <td align="right" style="width:200px;">جمع کل مزایای مشمول مالیات : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_TotalSalaryPriceIncludeTax").Enable(false).Format("n0")</td>
+            </tr>
+            <tr>
+                <td align="right">مبلغ مالیات : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_TaxPrice").Enable(false).Format("n0")</td>
+            </tr>
+        </table>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);
+    tabstrip.Add().Text("کسر - اضافه پرداخت").Content(@<text>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+        <table>
+            <tr>
+                <td align="right" style="width:200px;">جمع کسورات پرداخت : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_PeymentsDeduction").Enable(false).Format("n0")</td>
+            </tr>
+            <tr>
+                <td align="right">جمع اضافات پرداخت : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_PeymentsPayable").Enable(false).Format("n0")</td>
+            </tr>
+            <tr>
+                <td align="right">نوع : </td>
+                <td style="width:200px; padding:5px;">@Html.Kendo().TextBox().Name("Settlements_Type").Enable(false)</td>
+            </tr>
+        </table>
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    </text>);   
+        @*xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx*@
+    })
+    )
+
+</div>
+
+<div id="AjaxResult" class="hidden"></div>
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+    <script>
+
+        function ValidatePYM() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return false;
+            }
+            return true;
+        }
+
+        function GetData() {
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            if (PersonnelID === "" || Year === "" || Month === "") {
+                noty({ text: "پرسنل و سال و ماه را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                return;
+            }
+
+            grdSanawat_DataBind();
+            grdEydi_DataBind();
+            grdLeave_DataBind();
+        }
+
+
+        function GetSettlements() {
+
+            var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+            var Year = $("#Year").data("kendoDropDownList").value();
+            var Month = $("#Month").data("kendoDropDownList").value();
+
+            $.ajax({
+                url: "/Settlements/GetSettlements/0?PersonnelID=" + PersonnelID + "&Year=" + Year + "&Month=" + Month,
+                type: 'POST'
+            }).always(function (result) {
+                $("#Settlements_Payable").val(numberWithCommas(result.Payable));
+                $("#Settlements_Deduction").val(numberWithCommas(result.Deduction));
+                $("#Settlements_NetPayable").val(numberWithCommas(result.NetPayable));
+
+                $("#Settlements_PeymentsDeduction").val(numberWithCommas(result.PeymentsDeduction));
+                $("#Settlements_PeymentsPayable").val(numberWithCommas(result.PeymentsPayable));
+
+                if (result.PeymentsDeduction > result.PeymentsPayable) {
+                    $("#Settlements_Type").val("کسر");
+                }
+                else if (result.PeymentsDeduction < result.PeymentsPayable) {
+                    $("#Settlements_Type").val("اضافه");
+                }
+                else {
+                    $("#Settlements_Type").val("تسویه");
+                }
+
+                $("#Settlements_TotalSalaryPriceIncludeTax").val(numberWithCommas(result.TotalSalaryPriceIncludeTax));
+                $("#Settlements_TaxPrice").val(numberWithCommas(result.TaxPrice));
+
+
+                $("#Settlements_QuestLeaveDay").val(numberWithCommas(result.QuestLeaveDay));
+                $("#Settlements_QuestLeaveHour").val(numberWithCommas(result.QuestLeaveHour));
+                $("#Settlements_QuestLeaveMin").val(numberWithCommas(result.QuestLeaveMin));
+            });
+        }
+
+        function numberWithCommas(x) {
+            return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+    </script>
+}

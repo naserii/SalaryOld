@@ -1,0 +1,8 @@
+﻿@(Html.Kendo().DropDownList()
+    .Name("LegalFactorID")
+    .DataTextField("Title")
+    .DataValueField("Value")
+    .OptionLabel("انتخاب عامل حقوقی")
+    .Filter(FilterType.Contains)
+    .BindTo((System.Collections.IEnumerable)ViewData["LegalFactor"])
+)

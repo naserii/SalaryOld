@@ -1,0 +1,58 @@
+﻿@model Salary.Model.PaymentOption
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section PageTitle{
+    <h1>
+        تنظیمات کسر-اضافه پرداخت
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف پرسنلی</a></li>
+        <li class="active">تنظیمات کسر-اضافه پرداخت</li>
+    </ol>
+}
+<div class="col-lg-12 k-rtl">
+    @using (Ajax.BeginForm("Update", "PaymentOption",
+                new AjaxOptions
+                {
+                    HttpMethod = "Post",
+                    Url = "/PaymentOption/Update",
+                    UpdateTargetId = "AjaxResponseDiv"
+                },
+                    new
+                    {
+                        id = "UpdatePaymentOptionClass"
+                    }))
+    {
+        @Html.ValidationSummary(true)
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(q => q.ID)
+
+        <div class="form-group">
+            @Html.LabelFor(q => q.OverPaymentTtile, new { @class = "required control-label col-sm-3" })
+            @Html.Kendo().TextBoxFor(q => q.OverPaymentTtile).HtmlAttributes(new { style = "width:60%" })
+            @Html.ValidationMessageFor(q => q.OverPaymentTtile)
+        </div>
+        <div class="form-group">
+            @Html.LabelFor(q => q.PayDeducationTitle, new { @class = "required control-label col-sm-3" })
+            @Html.Kendo().TextBoxFor(q => q.PayDeducationTitle).HtmlAttributes(new { style = "width:60%" })
+            @Html.ValidationMessageFor(q => q.PayDeducationTitle)
+        </div>
+
+        <div class="form-group">
+            <div style="width:100px;margin: 0 auto;">
+                <button type="submit" id="btnSubmit" class="k-button k-button-icontext k-primary k-grid-update">
+                    <span class="k-icon k-update"></span>ثبت
+                </button>
+            </div>
+        </div>
+        <div class="form-group" id="AjaxResponseDiv">
+
+        </div>
+    }
+</div>

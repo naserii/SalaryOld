@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Salary.Model
+{
+    public class DBLogsConfig : EntityTypeConfiguration<DBLogs>
+    {
+        public DBLogsConfig()
+        {
+            this.HasKey(x => x.ID);
+            this.Property(x => x.ID).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
+
+            this.Property(x => x.XMLData).HasColumnType("xml");
+            this.Property(x => x.Date).HasColumnType("datetime2");
+
+            this.ToTable("DBLogs");
+        }
+    }
+}

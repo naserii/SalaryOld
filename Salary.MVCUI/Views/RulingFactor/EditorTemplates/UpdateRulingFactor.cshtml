@@ -1,0 +1,9 @@
+﻿@model Salary.Model.RulingFactor
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.Title, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.Title).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Title)
+</div>

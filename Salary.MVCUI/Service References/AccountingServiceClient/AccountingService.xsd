@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:tns="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" elementFormDefault="qualified" targetNamespace="http://schemas.datacontract.org/2004/07/Hico.Accounting.DTO" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:import schemaLocation="http://localhost:1350/AccountingService.svc?xsd=xsd1" namespace="http://schemas.microsoft.com/2003/10/Serialization/" />
+  <xs:import schemaLocation="http://localhost:1350/AccountingService.svc?xsd=xsd5" namespace="http://schemas.datacontract.org/2004/07/" />
+  <xs:simpleType name="ActionType">
+    <xs:list>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Update">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">0</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="Delete">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">1</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="Create">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">2</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+  <xs:element name="ActionType" nillable="true" type="tns:ActionType" />
+  <xs:simpleType name="ResponseCode">
+    <xs:list>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="Success" />
+          <xs:enumeration value="Failure">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">-1000</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="DataBaseError">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">-1001</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="InsertError">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">-1004</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+          <xs:enumeration value="InvalidInputMethod">
+            <xs:annotation>
+              <xs:appinfo>
+                <EnumerationValue xmlns="http://schemas.microsoft.com/2003/10/Serialization/">-1005</EnumerationValue>
+              </xs:appinfo>
+            </xs:annotation>
+          </xs:enumeration>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+  <xs:element name="ResponseCode" nillable="true" type="tns:ResponseCode" />
+  <xs:complexType name="ArrayOfLedgerAccountsStandardDescriptionDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="LedgerAccountsStandardDescriptionDTO" nillable="true" type="tns:LedgerAccountsStandardDescriptionDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfLedgerAccountsStandardDescriptionDTO" nillable="true" type="tns:ArrayOfLedgerAccountsStandardDescriptionDTO" />
+  <xs:complexType name="LedgerAccountsStandardDescriptionDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ID" type="xs:int" />
+      <xs:element minOccurs="0" name="Ledgers" nillable="true" type="tns:ArrayOfLedgerDTO" />
+      <xs:element minOccurs="0" name="StandardDescription" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="LedgerAccountsStandardDescriptionDTO" nillable="true" type="tns:LedgerAccountsStandardDescriptionDTO" />
+  <xs:complexType name="ArrayOfLedgerDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="LedgerDTO" nillable="true" type="tns:LedgerDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfLedgerDTO" nillable="true" type="tns:ArrayOfLedgerDTO" />
+  <xs:complexType name="LedgerDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DetailedTypTitle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedTypeID" type="xs:int" />
+      <xs:element minOccurs="0" name="L_AccountNature" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="L_AccountTitle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_AccountXCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_ActiveStatuse" type="xs:boolean" />
+      <xs:element minOccurs="0" name="L_ConvertibleStatus" type="xs:boolean" />
+      <xs:element minOccurs="0" name="L_CountStatus" type="xs:boolean" />
+      <xs:element minOccurs="0" name="L_CurrencyStatus" type="xs:boolean" />
+      <xs:element minOccurs="0" name="L_DetailedLevel1Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DetailedLevel2Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DetailedLevel3Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DetailedLevel4Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DetailedLevel5Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DetailedLevel6Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_DocumentNumberStatus" type="xs:boolean" />
+      <xs:element minOccurs="0" name="L_ID" type="xs:int" />
+      <xs:element minOccurs="0" name="L_LatinTitle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="L_ParentID" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="LedgerDTO" nillable="true" type="tns:LedgerDTO" />
+  <xs:complexType name="AccountingDocumentInsertDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="AccountingDocumentLedgersInsertInfoList" nillable="true" type="tns:ArrayOfAccountingDocumentLedgersInsertDTO" />
+      <xs:element minOccurs="0" name="BendingNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DesEntityID" type="xs:int" />
+      <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DocumentDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="DocumentNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DocumentStatus" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="DocumentType" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="ExportingID" nillable="true" type="tns:OperatorDTO" />
+      <xs:element minOccurs="0" name="ID" type="xs:int" />
+      <xs:element minOccurs="0" name="IssuedFromSystem" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="SeconderID" nillable="true" type="tns:OperatorDTO" />
+      <xs:element minOccurs="0" name="SrcEntity" type="xs:int" />
+      <xs:element minOccurs="0" name="SrcEntityID" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SrcModule" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SubsidiaryNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="TimeStamp" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AccountingDocumentInsertDTO" nillable="true" type="tns:AccountingDocumentInsertDTO" />
+  <xs:complexType name="ArrayOfAccountingDocumentLedgersInsertDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="AccountingDocumentLedgersInsertDTO" nillable="true" type="tns:AccountingDocumentLedgersInsertDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfAccountingDocumentLedgersInsertDTO" nillable="true" type="tns:ArrayOfAccountingDocumentLedgersInsertDTO" />
+  <xs:complexType name="AccountingDocumentLedgersInsertDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Closed" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Count" type="xs:int" />
+      <xs:element minOccurs="0" name="CreditorAmount" type="xs:long" />
+      <xs:element minOccurs="0" name="CurrencyRate" type="xs:int" />
+      <xs:element minOccurs="0" name="CurrencyTypeID" nillable="true" type="tns:OverallInsertDTO" />
+      <xs:element minOccurs="0" name="DebtorAmount" type="xs:long" />
+      <xs:element minOccurs="0" name="Description" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DescriptionID" type="xs:int" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel1" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel2" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel3" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel4" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel5" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedCodeLevel6" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DocumentDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="DocumentNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ID" type="xs:int" />
+      <xs:element minOccurs="0" name="InsertDocumentID" type="xs:int" />
+      <xs:element minOccurs="0" name="LedgerInfo" nillable="true" type="tns:LedgerDTO" />
+      <xs:element minOccurs="0" name="TimeStamp" type="xs:dateTime" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="AccountingDocumentLedgersInsertDTO" nillable="true" type="tns:AccountingDocumentLedgersInsertDTO" />
+  <xs:complexType name="OverallInsertDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ID" type="xs:long" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="OverallInsertDTO" nillable="true" type="tns:OverallInsertDTO" />
+  <xs:complexType name="OperatorDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="Address" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="BaseSalary" type="xs:long" />
+      <xs:element xmlns:q1="http://schemas.datacontract.org/2004/07/" minOccurs="0" name="BirthDay" type="q1:PersianDate" />
+      <xs:element minOccurs="0" name="Code" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Course" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DemoCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DependentNumber" type="xs:int" />
+      <xs:element minOccurs="0" name="DisabilityType" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Education" type="xs:int" />
+      <xs:element minOccurs="0" name="Email" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ExtraSalaryFee" type="xs:long" />
+      <xs:element minOccurs="0" name="FatherName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="FirstName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Gender" type="xs:boolean" />
+      <xs:element xmlns:q2="http://schemas.datacontract.org/2004/07/" minOccurs="0" name="GraduationDate" type="q2:PersianDate" />
+      <xs:element minOccurs="0" name="ID" type="xs:long" />
+      <xs:element minOccurs="0" name="IdNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Image" nillable="true" type="xs:base64Binary" />
+      <xs:element minOccurs="0" name="ImageSignature" nillable="true" type="xs:base64Binary" />
+      <xs:element minOccurs="0" name="InsuranceNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="InsuranceRecord" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Language" nillable="true" type="tns:ArrayOfLanguageDTO" />
+      <xs:element minOccurs="0" name="LastName" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="MaritalStatus" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Mobile" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Nationality" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NationalityCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="NumberChildren" type="xs:int" />
+      <xs:element minOccurs="0" name="OrgUnitID" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OrgUnitTitle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="OverTimeSalary" type="xs:long" />
+      <xs:element minOccurs="0" name="PhysicalState" type="xs:boolean" />
+      <xs:element minOccurs="0" name="PlaceIssue" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Role" nillable="true" type="tns:ArrayOfRoleDTO" />
+      <xs:element minOccurs="0" name="RolesTitle" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="SalaryFee" type="xs:long" />
+      <xs:element xmlns:q3="http://schemas.datacontract.org/2004/07/" minOccurs="0" name="StartInsurance" type="q3:PersianDate" />
+      <xs:element minOccurs="0" name="State" type="xs:int" />
+      <xs:element minOccurs="0" name="Tel" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="University" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="OperatorDTO" nillable="true" type="tns:OperatorDTO" />
+  <xs:complexType name="ArrayOfLanguageDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="LanguageDTO" nillable="true" type="tns:LanguageDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfLanguageDTO" nillable="true" type="tns:ArrayOfLanguageDTO" />
+  <xs:complexType name="LanguageDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="ID" type="xs:int" />
+      <xs:element minOccurs="0" name="PersianTitle" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="LanguageDTO" nillable="true" type="tns:LanguageDTO" />
+  <xs:complexType name="ArrayOfRoleDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="RoleDTO" nillable="true" type="tns:RoleDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfRoleDTO" nillable="true" type="tns:ArrayOfRoleDTO" />
+  <xs:complexType name="RoleDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BaseSalary" type="xs:double" />
+      <xs:element minOccurs="0" name="BuiltIn" type="xs:boolean" />
+      <xs:element minOccurs="0" name="OverTimeSalary" type="xs:double" />
+      <xs:element minOccurs="0" name="RoleID" type="xs:int" />
+      <xs:element minOccurs="0" name="Status" type="xs:unsignedByte" />
+      <xs:element minOccurs="0" name="SupervisorUnit" type="xs:boolean" />
+      <xs:element minOccurs="0" name="Title" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="RoleDTO" nillable="true" type="tns:RoleDTO" />
+  <xs:complexType name="ArrayOfCurrencyTypeDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="CurrencyTypeDTO" nillable="true" type="tns:CurrencyTypeDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfCurrencyTypeDTO" nillable="true" type="tns:ArrayOfCurrencyTypeDTO" />
+  <xs:complexType name="CurrencyTypeDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="BaseCurrency" type="xs:boolean" />
+      <xs:element xmlns:q4="http://schemas.datacontract.org/2004/07/" minOccurs="0" name="CurrencyDate" type="q4:PersianDate" />
+      <xs:element minOccurs="0" name="CurrencyTypeID" type="xs:int" />
+      <xs:element minOccurs="0" name="CurrencyTypeName" nillable="true" type="tns:OverallInsertDTO" />
+      <xs:element minOccurs="0" name="ID" type="xs:long" />
+      <xs:element minOccurs="0" name="Name" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="Ratio" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="CurrencyTypeDTO" nillable="true" type="tns:CurrencyTypeDTO" />
+  <xs:complexType name="ArrayOfDetailedAccountDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="DetailedAccountDTO" nillable="true" type="tns:DetailedAccountDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfDetailedAccountDTO" nillable="true" type="tns:ArrayOfDetailedAccountDTO" />
+  <xs:complexType name="DetailedAccountDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DetailedCode" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="DetailedTitle" nillable="true" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="DetailedAccountDTO" nillable="true" type="tns:DetailedAccountDTO" />
+  <xs:complexType name="ArrayOfDocumentDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" maxOccurs="unbounded" name="DocumentDTO" nillable="true" type="tns:DocumentDTO" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ArrayOfDocumentDTO" nillable="true" type="tns:ArrayOfDocumentDTO" />
+  <xs:complexType name="DocumentDTO">
+    <xs:sequence>
+      <xs:element minOccurs="0" name="DocumentDate" type="xs:dateTime" />
+      <xs:element minOccurs="0" name="DocumentNumber" nillable="true" type="xs:string" />
+      <xs:element minOccurs="0" name="ID" type="xs:int" />
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="DocumentDTO" nillable="true" type="tns:DocumentDTO" />
+</xs:schema>

@@ -1,0 +1,238 @@
+﻿@model List<Salary.Model.InsuranceCalculationSettings>
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section PageTitle{
+    <h1>
+        تنظیمات محاسبه بیمه
+    </h1>
+}
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف سازمانی</a></li>
+        <li class="active">تنظیمات محاسبه بیمه</li>
+    </ol>
+}
+<div class="col-lg-12 k-rtl">
+    @(Html.Kendo().Grid<Salary.Model.InsuranceCalculationSettings>().Name("grid")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+            .Model(model =>
+            {
+                model.Id(q => q.ID);
+            })
+            .Read(read => read.Action("GetList", "InsuranceCalculationSettings"))
+            .Create(create => create.Action("Create", "InsuranceCalculationSettings"))
+            .Update(up => up.Action("Update", "InsuranceCalculationSettings"))
+            .Destroy(destroy => destroy.Action("Destroy", "InsuranceCalculationSettings"))
+            .Events(events => events.RequestEnd("OnRequestEnd"))
+            )
+
+
+    .Events(ev => ev.DataBound("OnDataBound"))
+    .Scrollable(s => s.Height(320))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+        columns.Bound(q => q.ID).Width(100).Hidden(true);
+
+        columns.Bound(q => q.DateStr).Width(100);
+        columns.ForeignKey(q => q.HairTypeID, (System.Collections.IEnumerable)ViewData["HairType"], "ID", "Title").Width(100);
+
+        columns.Bound(q => q.ID).ClientTemplate("<a class='k-button k-button-icontext' href='/InsuranceCalculationSettings/Update/#= ID #'><span class=''></span>ویرایش</a>")
+            .Width(100).Filterable(false).Title("ویرایش")
+            .Hidden(!PermissionsUtility.UserHasPermission("Ware", "Update"))
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("Ware", "Update"));
+
+        columns.Bound(q => q.ID).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow(#= ID #)'><span class=''></span>حذف</a>")
+            .Width(100).Filterable(false).Title("حذف")
+            .Hidden(!PermissionsUtility.UserHasPermission("InsuranceCalculationSettings", "Destroy"))
+            .IncludeInMenu(PermissionsUtility.UserHasPermission("InsuranceCalculationSettings", "Destroy"));
+    })
+    .ToolBar(toolbar => toolbar.Template(@<text>@ToolbarTemplate()</text>))
+    .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+    {
+        msg.Display("نمایش  {1}-{0}  از  {2}");
+        msg.Empty("خالی");
+        msg.First("اول");
+        msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+        msg.Last("آخر");
+        msg.MorePages("بیشتر");
+        msg.Next("بعدی");
+        msg.Of("از");
+        msg.Page("صفحه");
+        msg.Previous("قبلی");
+        msg.Refresh("بارگزاری");
+    }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+@helper ToolbarTemplate()
+{
+    <a class="k-button k-button-icontext" href="/InsuranceCalculationSettings/Create"><span class="k-icon k-add"></span>افزودن</a>
+    <a class="k-button k-button-icontext" href="/ExcelExport/Index?ObjectName=InsuranceCalculationSettings&System=Salary"><span class="k-icon k-i-excel"></span>خروجی اکسل</a>
+}
+
+<script type="text/x-kendo-template" id="toolbarTemplate">
+    @Html.Raw(@ToolbarTemplate().ToHtmlString().Replace("#", "\\#").Replace("</scr", "<\\/scr"))
+</script>
+
+<div id="AjaxResult"></div>
+
+<div id="modalWindow" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow()">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow()">خیر</button>
+    <input type="hidden" id="hidIDForDelete" />
+</div>
+
+@section PageScripts{
+
+    <script>
+
+        $(document).ready(function () {
+
+            $("#hidIDForDelete").val("");
+
+            var wnd;
+            wnd = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+        });
+
+
+        function DeleteRow() {
+            var jqxhr = $.ajax({
+                url: "/InsuranceCalculationSettings/Destroy/" + $("#hidIDForDelete").val(),
+                type: 'POST',
+                data: null,
+                async: false,
+                cache: false,
+                contentType: false,
+                processData: false,
+            }).always(function (result) {
+                $("#hidIDForDelete").val("");
+                $("#AjaxResult").html(result.responseText);
+                var grid = $('#grid').data('kendoGrid');
+                grid.dataSource.read();
+                var DeleteWindow;
+                DeleteWindow = $("#modalWindow").kendoWindow({
+                    title: "حذف",
+                    modal: true,
+                    visible: false,
+                    resizable: false,
+                    width: 300,
+                }).data("kendoWindow");
+
+                DeleteWindow.close();
+            });
+        }
+
+        function CloseDeleteWindow() {
+            var DeleteWindow;
+            DeleteWindow = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+
+            DeleteWindow.close();
+        }
+
+        function ShowDeleteWindow(ID) {
+            $("#hidIDForDelete").val(ID);
+            var DeleteWindow;
+            DeleteWindow = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+
+            DeleteWindow.close();
+
+            DeleteWindow.center().open();
+        }
+
+
+        // ردیف گرید GridRowNumber
+        var GridRowNumber = 1;
+
+        function OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function OnRequestEnd(e) {
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                var grid = $('#grid').data('kendoGrid');
+                grid.dataSource.read();
+            }
+        }
+
+    </script>
+
+}

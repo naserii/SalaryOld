@@ -1,0 +1,98 @@
+﻿@model Salary.Model.LegalFactor
+
+@Html.HiddenFor(q => q.ID)
+
+<div class="form-group">
+    @Html.LabelFor(q => q.Title, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().TextBoxFor(q => q.Title).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Title)
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.NatureID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.NatureID)
+                        .Name("NatureID")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .Events(e => e.Change("NatureID_OnChange"))
+                        .OptionLabel("انتخاب ماهیت عامل")
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "LegalFactor3" } });
+                            });
+                        })
+    )
+    @Html.ValidationMessageFor(q => q.NatureID)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.KindID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.KindID)
+                        .Name("KindID")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .OptionLabel("انتخاب نوع اثر")
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "LegalFactor" } });
+                            });
+                        })
+    )
+    @Html.ValidationMessageFor(q => q.KindID)
+</div>
+
+<div class="form-group">
+    @Html.LabelFor(q => q.ContinutyID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.ContinutyID)
+                        .Name("ContinutyID")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .OptionLabel("انتخاب وضعیت استمرار")
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "LegalFactor1" } });
+                            });
+                        })
+    )
+    @Html.ValidationMessageFor(q => q.ContinutyID)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.CashItemID, new { @class = "required control-label col-sm-3" })
+    @(Html.Kendo().DropDownListFor(q => q.CashItemID)
+                        .Name("CashItemID")
+                        .HtmlAttributes(new { style = "" })
+                        .Filter(FilterType.Contains)
+                        .DataTextField("Title")
+                        .DataValueField("Value")
+                        .OptionLabel("انتخاب وضعیت نقدی")
+                        .DataSource(source =>
+                       {
+                           source.Read(read =>
+                           {
+                               read.Action("GetList", "TypeManagement", new RouteValueDictionary { { "RelatedTable", "LegalFactor2" } });
+                           });
+                       })
+    )
+    @Html.ValidationMessageFor(q => q.CashItemID)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.IsTaxable, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().CheckBoxFor(q => q.IsTaxable).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.IsTaxable)
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.IsInsuranceable, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().CheckBoxFor(q => q.IsInsuranceable).HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.IsInsuranceable)
+</div>

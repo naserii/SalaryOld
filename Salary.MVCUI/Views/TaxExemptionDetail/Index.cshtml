@@ -1,0 +1,291 @@
+﻿@model List<Salary.Model.TaxExemptionDetail>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section PageTitle{
+    <h1>
+        جزییات معافیت های مالیاتی
+    </h1>
+}
+
+@{
+    Salary.Model.TaxExemption tx = ViewData["tx"] as Salary.Model.TaxExemption;
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف سازمانی</a></li>
+        <li><a href="/TaxExemption">معافیت های مالیاتی</a></li>
+        <li class="active">جزییات معافیت های مالیاتی</li>
+    </ol>
+}
+
+<style>
+    .k-edit-form-container {
+        width: 500px !important;
+    }
+</style>
+
+<div class="col-md-12 k-rtl">
+
+    @(Html.Kendo().Grid<Salary.Model.TaxExemptionDetail>().Name("grid")
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Model(model => { model.Id(q => q.ID); })
+            .Read(read => read.Action("GetList", "TaxExemptionDetail", new RouteValueDictionary { { "TaxExemptionID", tx.ID } }))
+            .Create(create => create.Action("Create", "TaxExemptionDetail"))
+            .Update(up => up.Action("Update", "TaxExemptionDetail"))
+            .Destroy(destroy => destroy.Action("Destroy", "TaxExemptionDetail"))
+            .Events(events => events.RequestEnd("OnRequestEnd"))
+        )
+        .Events(ev => ev.DataBound("OnDataBound"))
+        .Events(e => e.Save("OnSave"))
+        .Events(e => e.Edit("OnEdit"))
+        .Scrollable(s => s.Height(320))
+        .Columns(columns =>
+        {
+            columns.Template(t => { }).ClientTemplate("#= renderNumber(data) #").Title("ردیف").Width(70);
+            columns.Bound(q => q.ID).Width(200).Hidden(true);
+            columns.Bound(q => q.SalariesFrom).Width(200);
+            columns.Bound(q => q.SalariesTo).Width(200);
+            columns.Bound(q => q.AnnualSalary).Width(200);
+            columns.Bound(q => q.SalaryAfterExemp).Width(200);
+            columns.Bound(q => q.Rate).Width(200);
+            columns.Bound(q => q.AnnualTax).Width(200);
+            columns.Bound(q => q.MonthlyTax).Width(200);
+            columns.Bound(q => q.Description).Width(200);
+
+
+            columns.Command(cmd => cmd.Edit().Text("ویرایش").CancelText("انصراف").UpdateText("ثبت")).Title("ویرایش").Width(100)
+                .IncludeInMenu(PermissionsUtility.UserHasPermission("TaxExemptionDetail", "Update"))
+                .Hidden(!PermissionsUtility.UserHasPermission("TaxExemptionDetail", "Update"));
+
+            columns.Command(c => c.Custom("حذف").Click("openWindow")).Width(100).Title("حذف")
+                .IncludeInMenu(PermissionsUtility.UserHasPermission("TaxExemptionDetail", "Destroy"))
+                .Hidden(!PermissionsUtility.UserHasPermission("TaxExemptionDetail", "Destroy"));
+        })
+        .ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @class = PermissionsUtility.UserHasPermissionForGridAdd("TaxExemptionDetail", "Create") })) // The "create" command adds new data item
+        .ToolBar(toobar => toobar.Custom().Text("<span class='k-icon k-i-excel'></span> خروجی اکسل")
+            .Action("Index", "ExcelExport", new RouteValueDictionary { { "ObjectName", "TaxExemptionDetail" }, { "System", "Base" } }).HtmlAttributes(new { }))
+        .Editable(ed => ed.Mode(GridEditMode.PopUp).DisplayDeleteConfirmation(false)
+            .Window(wde => wde.Title("").HtmlAttributes(new { style = "direction='rtl'" })).TemplateName("UpdateTaxExemptionDetail"))
+        .Pageable(pager => pager.PageSizes(new int[] { 8, 16, 32 }).Refresh(true).Messages(msg =>
+        {
+            msg.Display("نمایش  {1}-{0}  از  {2}");
+            msg.Empty("خالی");
+            msg.First("اول");
+            msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+            msg.Last("آخر");
+            msg.MorePages("بیشتر");
+            msg.Next("بعدی");
+            msg.Of("از");
+            msg.Page("صفحه");
+            msg.Previous("قبلی");
+            msg.Refresh("بارگزاری");
+        }))
+       .Filterable(filter => filter.Messages(msg =>
+       {
+           msg.And("و");
+           msg.Cancel("انصراف");
+           msg.Clear("حذف");
+           msg.Filter("فیلتر");
+           msg.Info("نمایش نتیجه با مقادیر زیر :");
+           msg.Or("یا");
+           msg.SelectValue("انتخاب");
+           msg.IsFalse("نباشد");
+           msg.IsTrue("باشد");
+           msg.Value("مقدار");
+           msg.Operator("عملوند");
+       }).Operators(msg =>
+       {
+           msg.ForString(p =>
+           {
+               p.Contains("شامل شود");
+               p.DoesNotContain("شامل نشود");
+               p.EndsWith("تمام شود با");
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+               p.StartsWith("شروع شود با");
+           });
+           msg.ForNumber(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForDate(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsGreaterThan("بزرگتر باشد از");
+               p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+               p.IsLessThan("کوچکتر باشد از");
+               p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+           msg.ForEnums(p =>
+           {
+               p.IsEqualTo("برابر باشد با");
+               p.IsNotEqualTo("برابر نباشد با");
+           });
+       }).Mode(GridFilterMode.Row))
+    )
+</div>
+
+<div id="modalWindow" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px">بله</button>
+    &nbsp&nbsp
+    <button id="no" class="k-button" style="width: 80px; color: red">خیر</button>
+</div>
+
+<input type="hidden" id="hidMode" value="" />
+
+@section PageScripts{
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+    <script>
+        var wnd;
+        $(document).ready(function () {
+            wnd = $("#modalWindow").kendoWindow({
+                title: "حذف",
+                modal: true,
+                visible: false,
+                resizable: false,
+                width: 300,
+            }).data("kendoWindow");
+        });
+
+
+        function openWindow(e) {
+            e.preventDefault();
+
+            var grid = this;
+            var row = $(e.currentTarget).closest("tr");
+            wnd.center().open();
+
+            $("#yes").click(function () {
+                grid.removeRow(row);
+                wnd.close();
+            });
+
+            $("#no").click(function () {
+                wnd.close();
+            });
+        }
+
+
+        // ردیف گرید GridRowNumber
+        var GridRowNumber = 1;
+
+        function OnDataBound(e) {
+            GridRowNumber = 1;
+        }
+
+        function renderNumber(data) {
+            return GridRowNumber++;
+        }
+
+        function OnRequestEnd(e) {
+            if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+                var grid = $('#grid').data('kendoGrid');
+                grid.dataSource.read();
+            }
+        }
+
+        function OnSave(e) {
+            var TaxExemptionID = '@tx.ID';
+            e.model.TaxExemptionID = TaxExemptionID;
+        }
+
+        function OnEdit(e) {
+            if (e.model.isNew() == true) {
+                $("#hidMode").val("I");
+            }
+            else if (e.model.isNew() == false) {
+                $("#hidMode").val("U");
+            }
+            CheckHaveFirst('@tx.ID', 0);
+        }
+
+        function Calculate() {
+            $("#AnnualSalary").val($("#SalariesTo").val() * 12);
+            CheckHaveFirst('@tx.ID', 1);
+        }
+
+        function Calculate1() {
+            CheckHaveFirst('@tx.ID', 2);
+        }
+
+        function CheckHaveFirst(ID, Type) {
+            var TaxExemptionID = ID;
+            var tmp = Type;
+
+            var jqxhr = $.ajax({
+                url: "/TaxExemptionDetail/CheckHaveFirst/0?TaxExemptionID=" + TaxExemptionID,
+                type: 'POST'
+            }).always(function (result) {
+
+                console.log(result);
+
+                if (result == "0") {
+                    if ($("#hidMode").val() == "I") {
+                        $("#SalariesFrom").val(1);
+                        $("#SalariesFrom").enable(false);
+                    }
+                    $("#SalaryAfterExemp").val(0);
+                    $("#SalaryAfterExemp").enable(false);
+                    $("#Rate").val(0);
+                    $("#Rate").enable(false);
+                    $("#AnnualTax").val(0);
+                    $("#AnnualTax").enable(false);
+                    $("#MonthlyTax").val(0);
+                    $("#MonthlyTax").enable(false);
+                }
+                else {
+                    if (tmp == 0) {
+                        if ($("#hidMode").val() == "I") {
+                            $("#SalariesFrom").val(result);
+                            $("#SalariesFrom").enable(false);
+                        }
+
+                    }
+                    else if (tmp == 1) {
+                        GetFirst(TaxExemptionID, $("#AnnualSalary").val());
+                    }
+                    else if (tmp == 2) {
+                        var rate = $("#Rate").val();
+                        var AnnualTax = ($("#SalaryAfterExemp").val() * rate) / 100;
+                        $("#AnnualTax").val(Math.round(AnnualTax));
+                        $("#MonthlyTax").val(Math.round(AnnualTax / 12));
+
+                    }
+                }
+
+            });
+        }
+
+        function GetFirst(ID, Salary) {
+
+            var TaxExemptionID = ID;
+            var AnnualSalary = Salary;
+
+            var jqxhr = $.ajax({
+                url: "/TaxExemptionDetail/GetFirst/0?TaxExemptionID=" + TaxExemptionID,
+                type: 'POST'
+            }).always(function (result) {
+                if (result != "0") {
+                    $("#SalaryAfterExemp").val(AnnualSalary - result);
+                    $("#SalaryAfterExemp").enable(false);
+                }
+            });
+        }
+
+    </script>
+
+}

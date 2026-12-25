@@ -1,0 +1,657 @@
+﻿@model Salary.MVCUI.Models.DocViewModel
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        صدور سند حسابداری تسویه حساب
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">حسابداری</a></li>
+        <li class="active">صدور سند حسابداری تسویه حساب</li>
+    </ol>
+}
+<style>
+    .tblForm td {
+        padding: 5px;
+    }
+</style>
+<div class="col-md-12 k-rtl">
+    <table class="tblForm">
+        <tr>
+            <td align="right">شماره سند : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.DocNo).HtmlAttributes(new { style = "" })</td>
+
+            <td align="right">تاریخ سند : </td>
+            <td align="left">@Html.Kendo().DatePickerFor(q => q.DocDate).Format("yyyy/MM/dd").Value(@Model.DocDateStr).HtmlAttributes(new { style = "" })</td>
+
+            <td align="right">شماره فرعی : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.SubNo).HtmlAttributes(new { style = "" })</td>
+
+            <td align="right">شماره عطف : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.ReferenceNo).HtmlAttributes(new { style = "" })</td>
+
+        </tr>
+
+        <tr>
+            <td align="right">نوع سند : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.DocType).Enable(false).HtmlAttributes(new { style = "", @readonly = "readonly" })</td>
+
+            <td align="right">وضعیت سند : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.DocStatsus).Enable(false).HtmlAttributes(new { style = "", @readonly = "readonly" })</td>
+
+            <td align="right">صادر شده از سیستم : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.IssuedSystem).Enable(false).HtmlAttributes(new { style = "", @readonly = "readonly" })</td>
+
+            <td align="right">صادر کننده : </td>
+            <td align="left">@Html.Kendo().TextBoxFor(q => q.Issuer).Enable(false).HtmlAttributes(new { style = "", @readonly = "readonly" })</td>
+
+        </tr>
+
+        <tr>
+            <td align="right">توضیحات : </td>
+            <td align="right" colspan="7">@Html.Kendo().TextBoxFor(q => q.Comment).HtmlAttributes(new { style = "width:100%;" })</td>
+        </tr>
+
+        <tr>
+            <td align="right">تجمیع سند : </td>
+            <td align="right">@Html.CheckBox("aggregation", false)</td>
+
+            <td align="right">بدهکار : </td>
+            <td align="left">@Html.Kendo().TextBox().Name("sumDebit").Enable(false).HtmlAttributes(new { @readonly = "readonly" })</td>
+
+            <td align="right">بستانکار : </td>
+            <td align="left">@Html.Kendo().TextBox().Name("sumCredit").Enable(false).HtmlAttributes(new { @readonly = "readonly" })</td>
+
+            <td align="right">مانده : </td>
+            <td align="left">@Html.Kendo().TextBox().Name("remain").Enable(false).HtmlAttributes(new { @readonly = "readonly" })</td>
+
+        </tr>
+
+    </table>
+    <br />
+    <div>
+        @(Html.Kendo().Grid<Salary.MVCUI.Models.DocViewModel>().Name("grdDocViewModel")
+            .Columns(columns =>
+            {
+                columns.Bound(p => p.MoeinDescriptionId).Width(200).Filterable(false).EditorTemplateName("MoeinDescription").ClientTemplate("<strong>#=MoeinDescriptionTitle#</strong>");
+                columns.Bound(p => p.MoeinDescription).Width(200).Filterable(false);
+                columns.Bound(p => p.Debit).Width(200).ClientTemplate("<strong><span style='float:right'>#= kendo.format('{0:N0}', Debit) #</span></strong>").Filterable(false).EditorTemplateName("Decimal");
+                columns.Bound(p => p.Credit).Width(200).ClientTemplate("<strong><span style='float:right'>#= kendo.format('{0:N0}', Credit) #</span></strong>").Filterable(false).EditorTemplateName("Decimal");
+                columns.Bound(p => p.MoeinId).Width(400).Filterable(false).ClientTemplate("<strong>#=MoeinTitle#</strong>").EditorTemplateName("Moein");
+                columns.Bound(p => p.Tafzili1Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili1Title#</strong>").EditorTemplateName("Tafzili1Id");
+                columns.Bound(p => p.Tafzili2Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili2Title#</strong>").EditorTemplateName("Tafzili2Id");
+
+                columns.Bound(p => p.Comment).Width(300).Filterable(false);
+
+                columns.Bound(p => p.Tafzili3Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili3Title#</strong>").EditorTemplateName("Tafzili3Id");
+                columns.Bound(p => p.Tafzili4Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili4Title#</strong>").EditorTemplateName("Tafzili4Id");
+                columns.Bound(p => p.Tafzili5Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili5Title#</strong>").EditorTemplateName("Tafzili5Id");
+                columns.Bound(p => p.Tafzili6Id).Width(400).Filterable(false).ClientTemplate("<strong>#=Tafzili6Title#</strong>").EditorTemplateName("Tafzili6Id");
+
+                columns.Bound(p => p.MadrakNo).Width(100).HtmlAttributes(new { id = "MadrakNo" }).Filterable(false);
+                columns.Bound(p => p.MadrakDate).Width(150).Filterable(false).ClientTemplate("<strong>#=MadrakDateStr#</strong>").EditorTemplateName("Date");
+
+                columns.Bound(p => p.Count).Width(100).Filterable(false);
+                columns.Bound(p => p.CurrencyTypeId).Width(150).Filterable(false).EditorTemplateName("CurrencyType").ClientTemplate("<strong>#=CurrencyTypeTitle#</strong>");
+                columns.Bound(p => p.CurrencyAmount).Width(200).ClientTemplate("<strong><span style='float:right'>#= kendo.format('{0:N0}', CurrencyAmount) #</span></strong>").Filterable(false);
+                columns.Bound(p => p.IsTedadi).Width(150).Filterable(false);
+                columns.Bound(p => p.IsCurrency).Width(150).Filterable(false);
+                columns.Bound(p => p.IsRelationByMadrakNo).Width(150).Filterable(false);
+                columns.Bound(p => p.Id);
+            })
+        .ToolBar(toolbar => toolbar.Custom().Name("ShowItems").Text("نمایش اقلام سند").HtmlAttributes(new { id = "ShowItems", @class = "k-button k-primary", style = "width:130px" }))
+        .ToolBar(toolbar => toolbar.Custom().Name("RegisterDoc").Text("ثبت سند").HtmlAttributes(new { id = "RegisterDoc", @class = "k-button", style = "width:130px;background-color:cornflowerblue" }))
+        //.ToolBar(toolbar => toolbar.Create().Text("افزودن").HtmlAttributes(new { @title = "افزودن", style = "width:130px;" }))
+        .Scrollable(s => s.Height(750))
+        .Editable(editable => editable.Mode(GridEditMode.InCell).DisplayDeleteConfirmation(false))
+        .Events(ev => ev.DataBound("grdDocViewModel_OnDataBound"))
+        .Events(ev => ev.Edit("grdDocViewModel_OnEdit"))
+        .DataSource(dataSource => dataSource
+            .Ajax()
+            .Model(model =>
+            {
+                model.Id(p => p.Id);
+                model.Field(p => p.MoeinId).Editable(false);
+                //model.Field(p => p.MoeinDescriptionId).Editable(false);
+                //model.Field(p => p.MoeinDescription).Editable(false);
+                model.Field(p => p.Tafzili1Id).Editable(false);
+                model.Field(p => p.Tafzili2Id).Editable(false);
+                model.Field(p => p.Debit).Editable(false);
+                model.Field(p => p.Credit).Editable(false);
+                model.Field(p => p.MadrakDate).Editable(false);
+                model.Field(p => p.CurrencyAmount).Editable(false);
+            })
+            .Read(read => read.Action("SettlementsDocGetItems", "SettlementsAccounting").Data("grdDocViewModel_Data"))
+            .Events(e => e.RequestEnd("grdDocViewModel_OnRequestEnd"))
+        ).AutoBind(false)
+        .Filterable(filter => filter.Messages(msg =>
+        {
+            msg.And("و");
+            msg.Cancel("انصراف");
+            msg.Clear("حذف");
+            msg.Filter("فیلتر");
+            msg.Info("نمایش نتیجه با مقادیر زیر :");
+            msg.Or("یا");
+            msg.SelectValue("انتخاب");
+            msg.IsFalse("نباشد");
+            msg.IsTrue("باشد");
+            msg.Value("مقدار");
+            msg.Operator("عملوند");
+        }).Operators(msg =>
+        {
+            msg.ForString(p =>
+            {
+                p.Contains("شامل شود");
+                p.DoesNotContain("شامل نشود");
+                p.EndsWith("تمام شود با");
+                p.IsEqualTo("برابر باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+                p.StartsWith("شروع شود با");
+            });
+            msg.ForNumber(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsGreaterThan("بزرگتر باشد از");
+                p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                p.IsLessThan("کوچکتر باشد از");
+                p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+            msg.ForDate(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsGreaterThan("بزرگتر باشد از");
+                p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                p.IsLessThan("کوچکتر باشد از");
+                p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+            msg.ForEnums(p =>
+            {
+                p.IsEqualTo("برابر باشد با");
+                p.IsNotEqualTo("برابر نباشد با");
+            });
+        }).Mode(GridFilterMode.Row))
+        )
+    </div>
+</div>
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+
+    <script>
+        var moeinSelected;
+        var ratio = 0;
+        var acceptationRange = 0;
+        var orderId = 0;
+        var wnd;
+        var model;
+        var editForm;
+        var mainCount = 0;
+        var saleUnitPrice = 0;
+        var buyUnitPrice = 0;
+        var customerId = 0;
+        var isTedadi = false;
+        var isCurrency = false;
+        var isRelationByMadrakNo = false;
+
+
+        function grdDocViewModel_OnEdit(e) {
+
+            editForm = e.container;
+            model = e.model;
+            moeinSelected = model.MoeinId;
+
+            SumAmount();
+
+            if (!isRelationByMadrakNo) {
+                var disableField1 = e.container.find("input[name=MadrakNo]");
+                if(disableField1 != null) {
+                    disableField1.enable(false);
+                    //disableField1.addClass("non-editable");
+                }
+
+                var disableField2 = e.container.find("input[name=MadrakDate]");
+                if(disableField2 != null) {
+                    disableField2.enable(false);
+                    //disableField2.addClass("non-editable");
+                }
+            }
+
+            if (!isTedadi) {
+                var disableField1 = e.container.find("input[name=Count]");
+                if(disableField1 != null) {
+                    disableField1.enable(false);
+                    //disableField1.addClass("non-editable");
+                }
+            }
+
+            if (!isCurrency) {
+                var disableField1 = e.container.find("input[name=CurrencyType]").data("kendoDropDownList");
+                if(disableField1 != null) {
+                    disableField1.enable(false);
+                    //disableField1.addClass("non-editable");
+                }
+            }
+        }
+
+        function grdDocViewModel_Data() {
+            return {
+                ID: @Model.SettlementID,
+                aggregation: $('#aggregation').is(":checked")
+            };
+        }
+
+        function grdDocViewModel_OnDataBound(e) {
+            var grdDocViewModel = $("#grdDocViewModel").data("kendoGrid");
+
+            $(grdDocViewModel.tbody).on("click", "td", function (e) {
+
+                var row = $(this).closest("tr");
+                var myVar = grdDocViewModel.dataItem(row);
+                moeinSelected = myVar.MoeinId;
+                isTedadi = myVar.IsTedadi;
+                isCurrency = myVar.IsCurrency;
+                isRelationByMadrakNo = myVar.IsRelationByMadrakNo;
+
+            });
+
+            SumAmount();
+        }
+
+        function grdDocViewModel_OnRequestEnd(e) {
+            if (e.type == "create" || e.type === "destroy") {
+
+                //check for errors in the response
+                var response = e.response.Data[0].Response;
+
+                $.noty.closeAll();
+                noty({ text: response.Message, type: response.MessageType == 0 ? "success" : "error", layout: "center" });
+
+                if (response.MessageType != 0) {
+                    var grid = this;
+                    var row = $(e.currentTarget).closest("tr");
+                    grid.removeRow(row);
+                }
+                else {
+                    orderId = e.response.Data[0].Id;
+                }
+            }
+            SumAmount();
+        }
+
+
+        function SumAmount() {
+
+            var grdDocViewModel = $("#grdDocViewModel").data("kendoGrid");
+            var data = grdDocViewModel.dataSource.data();
+            var totalNumber = data.length;
+            var sumdebit = 0;
+            var sumcredit = 0;
+            var remain = 0;
+            for (var i = 0; i < totalNumber; i++) {
+                var currentDataItem = data[i];
+                sumdebit += parseFloat(currentDataItem.Debit.toString().replace(/,/g, ''));
+                sumcredit += parseFloat(currentDataItem.Credit.toString().replace(/,/g, ''));
+            }
+
+            remain = parseFloat(sumdebit) - parseFloat(sumcredit);
+
+            $("#sumDebit").val(sumdebit.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,"));
+            $("#sumCredit").val(sumcredit.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,"));
+            $("#remain").val(remain.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,"));
+        }
+
+        $(document).ready(function(){
+            $("#grdDocViewModel").data("kendoGrid").dataSource.read();
+        });
+
+        $("#ShowItems").click(function (e) {
+            e.preventDefault();
+            $("#grdDocViewModel").data("kendoGrid").dataSource.read();
+
+        });
+
+
+        $("#RegisterDoc").click(function (e) {
+            e.preventDefault();
+            var gridDatasource = $("#grdDocViewModel").data("kendoGrid").dataSource._data;
+            var isValiddes = true;
+            
+           
+            var msg = "";
+            
+            if (gridDatasource.length == 0)
+                msg += "لطفا اقلامی را به سند اضافه کنید یا کلید نمایش اقلام سند را تایید کنید</br>";
+            
+            if ($("#DocDate").val() == "")
+                msg += "لطفا تاریخ سند را مشخص نمایید</br>";
+            
+            if (parseFloat($("#remain").val()) != 0)
+                msg += "سند تراز نمی باشد</br>";
+            
+            //شرح معین ها وارد شده است
+            for (var i = 0; i < gridDatasource.length; i++) {
+                if (gridDatasource[i].MoeinDescription == null && gridDatasource[i].MoeinDescriptionId == null)
+                    isValiddes = false;
+            }
+            if (!isValiddes )
+                msg += "لطفا شرح معین را انتخاب یا وارد نمایید</br>";
+
+            if (msg != "") {
+                $.noty.closeAll();
+                noty({ text: msg , type: "error" , layout: "center" });
+                return null;
+            }
+            else {
+                $("#RegisterDoc").html("<img src='../../Content/images/loading.gif'  />");
+                $.ajax({
+                    type: "POST",
+                    url: "/Accounting/InsertDoc",
+                    data: {
+                        sanadDate: $("#DocDate").val(),
+                        sanadNo: $("#DocNo").val(),
+                        subNo: $("#SubNo").val(),
+                        comment: $("#Comment").val(),
+                        sanadItems: JSON.stringify(gridDatasource),
+                        currencyRate: 0,
+                        entitySelectedId: '@Model.SettlementID',
+                        entityType: 2,//تسویه حساب
+                        sanadType: 1//موقت
+                    },
+                    success: function (data) {
+                        if (data != null) {
+                            if(data)
+                            {
+                                $.noty.closeAll();
+                                noty({
+                                    text: data.Message
+                                    , type: data.MessageType == 0 ? "success" : "error"
+                                    , layout: "center"
+                                });
+                            }
+                        }
+                        $("#RegisterDoc").html("ثبت سند");
+                    }
+                });
+            }
+        });
+
+    </script>
+
+    <script>
+
+        $(document).ready(function () {
+            var grid = $("#grdDocViewModel").data("kendoGrid");
+            if (parseInt( @Model.TafziliLevelCount) == 0) {
+
+                grid.hideColumn("Tafzili1Id");
+                grid.hideColumn("Tafzili2Id");
+                grid.hideColumn("Tafzili3Id");
+                grid.hideColumn("Tafzili4Id");
+                grid.hideColumn("Tafzili5Id");
+                grid.hideColumn("Tafzili6Id");
+            }
+            else if (parseInt( @Model.TafziliLevelCount) == 1) {
+                grid.hideColumn("Tafzili2Id");
+                grid.hideColumn("Tafzili3Id");
+                grid.hideColumn("Tafzili4Id");
+                grid.hideColumn("Tafzili5Id");
+                grid.hideColumn("Tafzili6Id");
+
+            }
+            else if (parseInt( @Model.TafziliLevelCount) == 2) {
+                grid.hideColumn("Tafzili3Id");
+                grid.hideColumn("Tafzili4Id");
+                grid.hideColumn("Tafzili5Id");
+                grid.hideColumn("Tafzili6Id");
+
+            }
+            else if (parseInt( @Model.TafziliLevelCount) == 3) {
+                grid.hideColumn("Tafzili4Id");
+                grid.hideColumn("Tafzili5Id");
+                grid.hideColumn("Tafzili6Id");
+
+            }
+            else if (parseInt( @Model.TafziliLevelCount) == 4) {
+                grid.hideColumn("Tafzili5Id");
+                grid.hideColumn("Tafzili6Id");
+
+            }
+            else if (parseInt( @Model.TafziliLevelCount) == 5) {
+                grid.hideColumn("Tafzili6Id");
+            }
+
+        });
+
+    </script>
+
+    <script>
+
+        function filterMoeinDescription() {
+            return {
+                moeinID: parseInt(moeinSelected)
+            };
+        }
+
+        function filterTafzili() {
+            return {
+                moeinID: parseInt(moeinSelected)
+            };
+        }
+
+        function onMoeinSelect(e) {//بعد از تغییر معین مشخصات معین را میگیرد
+            var id = $("#Moein").data("kendoDropDownList").value();
+            var text = $("#Moein").data("kendoDropDownList").text();
+            model.set("MoeinId", id);
+            model.set("MoeinTitle", text);
+            $.ajax({
+                type: "GET",
+                url: "/Accounting/LedgerGetInfoById",
+                data: {
+                    moeinId: parseInt(moeinSelected),
+                },
+                success: function (data) {
+                    if (data != null) {
+                        isTedadi = data.L_CountStatus;
+                        isCurrency = data.L_CurrencyStatus;
+                        isRelationByMadrakNo = data.L_DocumentNumberStatus;
+                    }
+                }
+            });
+
+        }
+
+        function onTafzili1Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili1Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili1Id").data("kendoDropDownList").text();
+            model.set("Tafzili1Id", id);
+            model.set("Tafzili1Title", text);
+
+        }
+
+        function onTafzili1DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili1Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili1Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili1Id").data("kendoDropDownList").text();
+            if (len == 0)
+            {
+                model.set("Tafzili1Id","");
+                model.set("Tafzili1Title", "");
+            }
+            else
+            {
+                model.set("Tafzili1Id", id);
+                model.set("Tafzili1Title", text);
+            }
+
+        }
+
+        function onTafzili2DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili2Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili2Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili2Id").data("kendoDropDownList").text();
+            if (len == 0) {
+                model.set("Tafzili2Id", "");
+                model.set("Tafzili2Title", "");
+            }
+            else {
+                model.set("Tafzili2Id", id);
+                model.set("Tafzili2Title", text);
+            }
+
+        }
+
+        function onTafzili3DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili3Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili3Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili3Id").data("kendoDropDownList").text();
+            if (len == 0) {
+                model.set("Tafzili3Id", "");
+                model.set("Tafzili3Title", "");
+            }
+            else {
+                model.set("Tafzili3Id", id);
+                model.set("Tafzili3Title", text);
+            }
+
+        }
+
+        function onTafzili4DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili4Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili4Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili4Id").data("kendoDropDownList").text();
+            if (len == 0) {
+                model.set("Tafzili4Id", "");
+                model.set("Tafzili4Title", "");
+            }
+            else {
+                model.set("Tafzili4Id", id);
+                model.set("Tafzili4Title", text);
+            }
+
+        }
+
+        function onTafzili5DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili5Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili5Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili5Id").data("kendoDropDownList").text();
+            if (len == 0) {
+                model.set("Tafzili5Id","");
+                model.set("Tafzili5Title", "");
+            }
+            else {
+                model.set("Tafzili5Id", id);
+                model.set("Tafzili5Title", text);
+            }
+
+        }
+
+        function onTafzili6DataBound(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var dropDown = $("#Tafzili6Id").data("kendoDropDownList");
+            var len = dropDown.dataSource.data().length;
+            var id = $("#Tafzili6Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili6Id").data("kendoDropDownList").text();
+            if (len == 0) {
+                model.set("Tafzili6Id", "");
+                model.set("Tafzili6Title", "");
+            }
+            else {
+                model.set("Tafzili6Id", id);
+                model.set("Tafzili6Title", text);
+            }
+
+        }
+
+        function onTafzili2Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili2Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili2Id").data("kendoDropDownList").text();
+            model.set("Tafzili2Id", id);
+            model.set("Tafzili2Title", text);
+
+        }
+
+        function onTafzili3Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili3Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili3Id").data("kendoDropDownList").text();
+            model.set("Tafzili3Id", id);
+            model.set("Tafzili3Title", text);
+
+        }
+
+        function onTafzili4Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili4Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili4Id").data("kendoDropDownList").text();
+            model.set("Tafzili4Id", id);
+            model.set("Tafzili4Title", text);
+
+        }
+
+        function onTafzili5Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili5Id").data("kendoDropDownList").value();
+            var text = $("#Tafzili5Id").data("kendoDropDownList").text();
+            model.set("Tafzili5Id", id);
+            model.set("Tafzili5Title", text);
+
+        }
+
+        function onTafzili6Select(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#Tafzili6Id").data("kendoDropDownList").value();
+            var text = $("#Tafzi6i1Id").data("kendoDropDownList").text();
+            model.set("Tafzili6Id", id);
+            model.set("Tafzili6Title", text);
+
+        }
+
+        function onMoeinDescriptionSelect(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#MoeinDescription").data("kendoDropDownList").value();
+            var text = $("#MoeinDescription").data("kendoDropDownList").text();
+            model.set("MoeinDescriptionId", id);
+            model.set("MoeinDescriptionTitle", text);
+
+        }
+
+        function onCurrencyTypeSelect(e) {//بعد از تغییر تفضیلی مشخصات تفضیلی را میگیرد
+            var id = $("#CurrencyType").data("kendoDropDownList").value();
+            var text = $("#CurrencyType").data("kendoDropDownList").text();
+            model.set("CurrencyTypeId", id);
+            model.set("CurrencyTypeTitle", text);
+            var uri = '/CurrencyRate/CurrencyRateGetInfo?currencyId=' + id;
+            $.ajax({
+                type: "POST",
+                url: uri,
+                data: {
+                    currencyId: parseInt(id),
+                },
+                success: function (data, textStatus, xhr) {
+                    var debit = model.Debit.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,");
+                    var credit = model.Credit.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,");
+                    var amount = debit > 0 ? debit : credit;
+                    model.CurrencyAmount = amount / data.Rate;//برای ستکردن موارد غیر قابل ویرایش
+                    editForm.find("#CurrencyAmount").text(amount / data.Rate);//برای نمایش موارد غیر قابل ویرایش در گرید
+
+                },
+                error: function (response) {
+                    //alert("Error: " + response.status + " : " + response.statusText);
+                }
+            });
+        }
+
+    </script>
+}

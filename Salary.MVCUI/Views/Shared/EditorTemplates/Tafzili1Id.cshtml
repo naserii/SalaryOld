@@ -1,0 +1,21 @@
+﻿@model string
+
+@(Html.Kendo().DropDownListFor(m => m)
+                  .AutoBind(false)
+                  .OptionLabel("انتخاب تفضیلی 1")
+                  .Name("Tafzili1Id")
+                  .Filter(FilterType.Contains)
+                  .DataTextField("Name")
+                  .DataValueField("Code")
+                      .DataSource(dataSource =>
+                      {
+                          dataSource.Read(read => read.Action("GetTafziliLevel1", "Accounting").Data("filterTafzili"))
+                                    .ServerFiltering(true);
+                      })
+                        .Events(e =>
+                        {
+                            e.Change("onTafzili1Select");
+                            e.DataBound("onTafzili1DataBound");
+                        })
+
+            )

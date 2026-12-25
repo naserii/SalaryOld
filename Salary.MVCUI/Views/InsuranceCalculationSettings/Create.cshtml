@@ -1,0 +1,507 @@
+﻿@model Salary.Model.InsuranceCalculationSettings
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section PageTitle{
+    <h1>
+        تعریف تنظیمات محاسبه بیمه
+    </h1>
+}
+
+@section CurrentLocation{
+    <ol class="breadcrumb">
+        <li><a href="#">تعاریف سازمانی</a></li>
+        <li><a href="/InsuranceCalculationSettings">تنظیمات محاسبه بیمه</a></li>
+        <li class="active">تعریف تنظیمات محاسبه بیمه</li>
+    </ol>
+}
+
+<style>
+    .form-group {
+        margin-right: 0px !important;
+        margin-left: 0px !important;
+    }
+</style>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(q => q.ID);
+
+    <div class="row">
+        <div class="col-md-offset-5 col-md-2">
+            <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="SendForm();"><span class="k-icon k-update"></span>ثبت</a>
+            <a class="k-button k-button-icontext k-grid-cancel" href="@Request.UrlReferrer"><span class="k-icon k-cancel"></span>انصراف</a>
+
+            <input type="hidden" id="Html" name="Html" value="" />
+            <input type="hidden" id="Formula" name="Formula" value="" />
+        </div>
+    </div>
+    <br />
+
+
+
+    <div class="form-horizontal k-rtl">
+        @Html.ValidationSummary(true)
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.Date, new { @class = "control-label col-md-2 required" })
+            <div class="col-md-9">
+                @{
+                    string Date = "";
+                    if (Model != null)
+                    {
+                        Date = Model.DateStr;
+                    }
+                }
+                @Html.Kendo().DatePicker().Value(Date).Name("Date").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+                @Html.ValidationMessageFor(model => model.Date)
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(model => model.HairTypeID, new { @class = "control-label col-md-2 required" })
+            <div class="col-md-9">
+                @(Html.Kendo().DropDownListFor(model => model.HairTypeID)
+                    .Name("HairTypeID")
+                    .Filter(FilterType.Contains)
+                    .DataTextField("Title")
+                    .DataValueField("ID")
+                    .OptionLabel("انتخاب نوع استخدام")
+                    .DataSource(source => { source.Read(read => { read.Action("GetList2", "HairType"); }); })
+                )
+                @Html.ValidationMessageFor(model => model.HairTypeID)
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('HairTypeID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                <a href="/HairType" target="_blank">تعریف نوع استخدام</a>
+            </div>
+        </div>
+
+        <style>
+            #DivCalc button {
+                width: 30px;
+                height: 30px;
+            }
+
+            #DivCalc ul {
+                list-style: none;
+            }
+
+            .width60px {
+                width: 60px !important;
+            }
+
+            .height60px {
+                height: 60px !important;
+            }
+
+            .width120px {
+                width: 120px !important;
+                margin-bottom: 5px;
+            }
+
+            .textFormula {
+                width: 400px;
+                height: 30px;
+                margin-bottom: 5px;
+            }
+
+            .code {
+                font-size: 15pt;
+            }
+        </style>
+        <div class="form-group" id="DivCalc">
+
+            <table style="width:1000px;">
+                <tr>
+                    <td align="right">
+                        <table style="width:180px;" dir="ltr">
+                            <tr>
+                                <td><button type="button" class="k-button" title="شرط و" onclick="insertAtCaret('txtFurmula', '&&');">&&</button></td>
+                                <td><button type="button" class="k-button" title="شرط یا" onclick="insertAtCaret('txtFurmula', '||');">||</button></td>
+
+                                <td><button type="button" class="k-button" title="باقی مانده تقسیم" onclick="insertAtCaret('txtFurmula', '%');">%</button></td>
+                                <td><button type="button" class="k-button" title="تقسیم صحیح" onclick="insertAtCaret('txtFurmula', '/');">/</button></td>
+                                <td><button type="button" class="k-button" title="ضرب" onclick="insertAtCaret('txtFurmula', '*');">*</button></td>
+                                <td><button type="button" class="k-button" title="تفریق" onclick="insertAtCaret('txtFurmula', '-');">-</button></td>
+
+                            </tr>
+                            <tr>
+                                <td><button type="button" class="k-button" title="پرانتز باز" onclick="insertAtCaret('txtFurmula', '(');">(</button></td>
+                                <td><button type="button" class="k-button" title="پرانتز بسته" onclick="insertAtCaret('txtFurmula', ')');">)</button></td>
+
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '7');">7</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '8');">8</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '9');">9</button></td>
+                                <td rowspan="2"><button type="button" class="k-button height60px" title="جمع" onclick="insertAtCaret('txtFurmula', '+');">+</button></td>
+                            </tr>
+                            <tr>
+                                <td><button type="button" class="k-button" title="کوچکتر" onclick="insertAtCaret('txtFurmula', '<');"><</button></td>
+                                <td><button type="button" class="k-button" title="بزرگتر" onclick="insertAtCaret('txtFurmula', '>');">></button></td>
+
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '4');">4</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '5');">5</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '6');">6</button></td>
+                            </tr>
+                            <tr>
+                                <td><button type="button" class="k-button" title="کوچکتر مساوی" onclick="insertAtCaret('txtFurmula', '<=');"><=</button></td>
+                                <td><button type="button" class="k-button" title="بزرگتر مساوی" onclick="insertAtCaret('txtFurmula', '>=');">>=</button></td>
+
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '1');">1</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '2');">2</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '3');">3</button></td>
+                                <td rowspan="2"><button type="button" class="k-button height60px" title="مساوی" onclick="insertAtCaret('txtFurmula', '=');">=</button></td>
+                            </tr>
+                            <tr>
+                                <td><button type="button" class="k-button" title="نقیض" onclick="insertAtCaret('txtFurmula', '!');">!</button></td>
+                                <td><button type="button" class="k-button" title="مخالف" onclick="insertAtCaret('txtFurmula', '!=');">!=</button></td>
+                                <td><button type="button" class="k-button" title="برابری" onclick="insertAtCaret('txtFurmula', '==');">==</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '0');">0</button></td>
+                                <td><button type="button" class="k-button" onclick="insertAtCaret('txtFurmula', '.');">.</button></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td align="right">
+                        <table>
+                            <tr>
+                                <td>
+                                    @(Html.Kendo().DropDownList()
+                                        .Name("LegalFactorID2")
+                                        .Filter(FilterType.Contains)
+                                        .DataTextField("Title")
+                                        .DataValueField("ID")
+                                        .OptionLabel("انتخاب عامل حقوقی")
+                                        .DataSource(source => { source.Read(read => { read.Action("GetList2", "LegalFactor"); }); })
+                                    )
+                                    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('LegalFactorID2')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                                    <a href="/LegalFactor" target="_blank">تعریف عامل حقوقی</a>
+                                    <button type="button" class="k-button width120px" onclick="InsertParameter('#LegalFactorID2', 'LegalFactor', 'عامل حقوقی');">افزودن به فرمول</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    @(Html.Kendo().DropDownList()
+                                        .Name("FunctionalFactorID")
+                                        .Filter(FilterType.Contains)
+                                        .DataTextField("Title")
+                                        .DataValueField("ID")
+                                        .OptionLabel("انتخاب عامل کارکردی")
+                                        .DataSource(source => { source.Read(read => { read.Action("GetList2", "FunctionalFactor"); }); })
+                                    )
+                                    <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('FunctionalFactorID')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                                    <a href="/FunctionalFactor" target="_blank">تعریف عامل کارکردی</a>
+                                    <button type="button" class="k-button width120px" onclick="InsertParameter('#FunctionalFactorID', 'FunctionalFactor', 'عامل کارکردی');">افزودن به فرمول</button>
+                                </td>
+                            </tr>
+
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="left" dir="ltr">
+                        <input type="text" id="txtFurmula" style="width:100%; resize:none; margin:5px;direction:ltr;text-align:left;" />
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" align="left" dir="ltr">
+                        @{
+                            string html = "";
+                            if (Model != null)
+                            {
+                                html = Model.Html;
+                            }
+                            else
+                            {
+                                html = "";
+                                html += "<span class=\"code\">double x = </span>";
+                                html += "<input type=\"text\" class=\"textFormula\" value=\"0\" />";
+                                html += "<span class=\"code\">;</span>";
+                                html += "<img src=\"/Content/images/addIF.png\" title=\"افزودن گروه شرط\" onclick=\"addIF(this);\" />";
+                                html += "<ul class=\"ifstatement\"></ul>";
+                            }
+
+                        }
+                        <div id="DivHtml">
+                            @Html.Raw(html)
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+        </div>
+
+    </div>
+
+                            }
+
+<div id="AjaxResult" class="hidden">
+
+</div>
+
+@section PageScripts{
+
+    <script src="@Url.Content("~/Scripts/JalaliDate.js")"></script>
+    <script src="@Url.Content("~/scripts/kendo.web.js")"></script>
+    <script src="@Url.Content("~/Scripts/fa-IR.js")"></script>
+
+    <script>
+
+        function insertAtCaret(areaId, text) {
+            var txtarea = document.getElementById(areaId);
+            if (!txtarea) { return; }
+
+            var scrollPos = txtarea.scrollTop;
+            var strPos = 0;
+            var br = ((txtarea.selectionStart || txtarea.selectionStart == '0') ?
+                "ff" : (document.selection ? "ie" : false));
+            if (br == "ie") {
+                txtarea.focus();
+                var range = document.selection.createRange();
+                range.moveStart('character', -txtarea.value.length);
+                strPos = range.text.length;
+            } else if (br == "ff") {
+                strPos = txtarea.selectionStart;
+            }
+
+            var front = (txtarea.value).substring(0, strPos);
+            var back = (txtarea.value).substring(strPos, txtarea.value.length);
+            txtarea.value = front + text + back;
+            strPos = strPos + text.length;
+            if (br == "ie") {
+                txtarea.focus();
+                var ieRange = document.selection.createRange();
+                ieRange.moveStart('character', -txtarea.value.length);
+                ieRange.moveStart('character', strPos);
+                ieRange.moveEnd('character', 0);
+                ieRange.select();
+            } else if (br == "ff") {
+                txtarea.selectionStart = strPos;
+                txtarea.selectionEnd = strPos;
+                txtarea.focus();
+            }
+
+            txtarea.scrollTop = scrollPos;
+        }
+
+        function InsertParameter(ddlID, type, title) {
+            var dropdownlist = $(ddlID).data("kendoDropDownList");
+            var value = dropdownlist.value();
+            var text = dropdownlist.text();
+            var txt = " #=" + type + ":" + value + "# ";
+            if (value != "") {
+                insertAtCaret('txtFurmula', txt);
+            }
+            else {
+                noty({ text: type + " را انتخاب کنید", title: "warning", layout: "center", dismissQueue: true, modal: false });
+            }
+        }
+
+        function addIF(obj) {
+
+            CompeteHtml();
+
+            var html = '';
+            html += '<li class="ifblock">';
+            html += '<span class="code">if(</span><input type="text" class="textFormula" /><span class="code">)</span>';
+            html += '<img src="/Content/images/addIF.png" title="افزودن گروه شرط" onclick="addIF(this);" />';
+            html += '<img src="/Content/images/addIFElse.png" title="افزودن شرط اضافی" onclick="addElseIF(this);" />';
+            html += '<img src="/Content/images/AddElse.png" title="افزودن حالت آخر" onclick="AddElse(this);" />';
+            html += '<img src="/Content/images/deleteIF.png" title="حذف شرط" onclick="deleteIF(this ,\'ifblock\');" />';
+            html += '<br />';
+            html += '<span class="code">{</span>';
+            html += '<br />';
+            html += '<span class="code">x = </span><input type="text" class="textFormula" /><span class="code">;</span>';
+            html += '<ul class="ifstatement"></ul>';
+            html += '<span class="code">}</span>';
+            html += '<br />';
+            html += '</li>';
+
+            var ul = $(obj).parent().children(".ifstatement");
+            var n = $(ul).children("li.ifblock").length;
+            if (n >= 1) {
+                noty({ text: "تنها یک گروه شرط میتوانید اضافه کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            }
+            else {
+                ul.html(html);
+            }
+
+        }
+
+        function addElseIF(obj) {
+
+            CompeteHtml();
+
+            var html = '';
+            html += '<li class="elseifblock">';
+            html += '<span class="code">else if(</span><input type="text" class="textFormula" /><span class="code">)</span>';
+            html += '<img src="/Content/images/addIF.png" title="افزودن گروه شرط" onclick="addIF(this);" />';
+            html += '<img src="/Content/images/deleteIF.png" title="حذف شرط" onclick="deleteIF(this ,\'elseifblock\');" />';
+            html += '<br />';
+            html += '<span class="code">{</span>';
+            html += '<br />';
+            html += '<span class="code">x = </span><input type="text" class="textFormula" /><span class="code">;</span>';
+            html += '<ul class="ifstatement"></ul>';
+            html += '<span class="code">}</span>';
+            html += '<br />';
+            html += '</li>';
+
+            var ul = $(obj).parent().parent().parent().children(".ifstatement");
+            var n = $(ul).children("li.elseifblock").length;
+            var ifli = $(ul).children("li.ifblock");
+            $(ifli).after(html);
+
+        }
+
+        function AddElse(obj) {
+
+            CompeteHtml();
+
+
+            var html = '';
+            html += '<li class="elseblock">';
+            html += '<span class="code">else</span>';
+            html += '<img src="/Content/images/addIF.png" title="افزودن گروه شرط" onclick="addIF(this);" />';
+            html += '<img src="/Content/images/deleteIF.png" title="حذف شرط" onclick="deleteIF(this ,\'elseblock\');" />';
+            html += '<br />';
+            html += '<span class="code">{</span>';
+            html += '<br />';
+            html += '<span class="code">x = </span><input type="text" class="textFormula" /><span class="code">;</span>';
+            html += '<ul class="ifstatement"></ul>';
+            html += '<span class="code">}</span>';
+            html += '<br />';
+            html += '</li>';
+
+            var ul = $(obj).parent().parent().parent().children(".ifstatement");
+            var n = $(ul).children("li.elseblock").length;
+            if (n >= 1) {
+                noty({ text: "تنها یک حالت آخر میتوانید اضافه کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            }
+            else {
+                var html2 = ul.html();
+                ul.html(html2 + html);
+            }
+
+        }
+
+        function deleteIF(obj, cls) {
+
+            CompeteHtml();
+
+            if (cls == "ifblock") {
+                var ul = $(obj).parent().parent().parent().children(".ifstatement");
+                $(ul).children("li").remove();
+            }
+            else if (cls == "elseifblock") {
+                $(obj).parent().remove();
+            }
+            else if (cls == "elseblock") {
+                $(obj).parent().remove();
+            }
+            else {
+
+            }
+
+        }
+
+        function EncodeHtml(html) {
+            if (html == null) return "";
+            var rex1 = new RegExp("<", 'g');
+            var rex2 = new RegExp(">", 'g');
+            html = html.replace(rex1, "&lt;");
+            html = html.replace(rex2, "&gt;");
+            return html;
+        }
+
+        function DecodeHtml(html) {
+            if (html == null) return "";
+            var rex1 = new RegExp("&lt;", 'g');
+            var rex2 = new RegExp("&gt;", 'g');
+            html = html.replace(rex1, "<");
+            html = html.replace(rex2, ">");
+            return html;
+        }
+
+        function CompeteHtml() {
+            $("#DivHtml .textFormula").each(function () {
+                var val = $(this).val();
+                $(this).prop("value", val);
+                $(this).attr("value", val);
+            });
+        }
+
+        function SendForm() {
+
+            $.noty.closeAll();
+            var IsValid = true;
+
+            var ID = $("#ID").val();
+            var Date = $("#Date").val();
+            var HairTypeID = $("#HairTypeID").val();
+
+            CompeteHtml();
+
+            var Html = EncodeHtml($("#DivHtml").html());
+            var Formula = Html;
+
+            if (ID == "") {
+                ID = 0;
+            }
+
+            if (Date === "") {
+                noty({ text: "تاریخ را وارد کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                IsValid = false;
+            }
+
+            if (HairTypeID === "") {
+                noty({ text: "نوع استخدام را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+                IsValid = false;
+            }
+
+            if (IsValid) {
+                
+
+                var formData = new FormData();
+                formData.append("ID", ID);
+                formData.append("Date", Date);
+                formData.append("HairTypeID", HairTypeID);
+                formData.append("Html", Html);
+                formData.append("Formula", Formula);
+
+                var xhttp = new XMLHttpRequest();
+
+                xhttp.onloadstart = function () { ShowLoadingPanel(); };
+
+                xhttp.onreadystatechange = function () {
+                    if (this.readyState == 4 && this.status == 200) {
+                        HideLoadingPanel();
+                        $("#AjaxResult").html(this.responseText);
+                    }
+                };
+
+                xhttp.open("POST", "/InsuranceCalculationSettings/Create", true);
+                xhttp.send(formData);
+            }
+        }
+
+        function ResetForm(ID) {
+            var frm = $("form")[0];
+            frm.reset();
+
+            //$("#ID").val(ID);
+
+            var html = "";
+            html += "<span class=\"code\">double x = </span>";
+            html += "<input type=\"text\" class=\"textFormula\" value=\"0\" />";
+            html += "<span class=\"code\">;</span>";
+            html += "<img src=\"/Content/images/addIF.png\" title=\"افزودن گروه شرط\" onclick=\"addIF(this);\" />";
+            html += "<ul class=\"ifstatement\"></ul>";
+
+            $("#DivHtml").html(html);
+        }
+    </script>
+
+
+}

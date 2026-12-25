@@ -1,0 +1,19 @@
+﻿@model string
+
+@(Html.Kendo().DropDownListFor(m => m)
+                  .AutoBind(false)
+                  .Filter(FilterType.Contains)
+                  .OptionLabel("انتخاب معین")
+                  .Name("Moein")
+                  .DataTextField("L_AccountTitle")
+                  .DataValueField("L_ID")
+                      .DataSource(dataSource =>
+                      {
+                          dataSource.Read(read => read.Action("LedgerGetTotalInfo", "Accounting"))
+                                    .ServerFiltering(false);
+                      })
+                      .Events(e =>
+                      {
+                          e.Change("onMoeinSelect");
+                      })
+            )

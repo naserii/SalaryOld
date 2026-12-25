@@ -1,0 +1,424 @@
+﻿@(Html.Kendo().Grid<Salary.Model.SettlementsDeductionDeals>().Name("grdSDD")
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model => model.Id(m => m.ID))
+        .Read(read => read.Action("GetList", "SettlementsDeductionDeals").Data("grdSDD_Data"))
+        .Events(events => events.RequestEnd("grdSDD_OnRequestEnd"))
+    )
+    .AutoBind(false)
+    .Events(ev => ev.DataBound("grdSDD_OnDataBound"))
+    .Scrollable(s => s.Height(500))
+    .Columns(columns =>
+    {
+        columns.Template(t => { }).ClientTemplate("#= grdSDD_renderNumber(data) #").Title("ردیف").Width(50);
+        columns.Bound(q => q.ID).Width(50).Hidden(true);
+        columns.Command(c => c.Custom("ویرایش").Click("Update_SDD")).Width(100).Title("ویرایش");
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext' href='javascript:void(0)' onclick='ShowDeleteWindow_SDD(#= ID #)'><span class=''></span>حذف</a>").Width(100).Title("حذف");
+
+        columns.Bound(q => q.DeducationDealID).Hidden(true);
+        columns.Bound(q => q.TypeName).Filterable(false).Width(200);
+        columns.Bound(q => q.PaidTotalPrice).Format("{0:N0}").Filterable(false).Width(150);
+        columns.Bound(q => q.SettlementsPrice).Format("{0:N0}").Filterable(false).Width(150);
+        columns.Bound(q => q.MustTakeFromPersonnel).ClientTemplate("#= MustTakeFromPersonnel == true ? 'کسر' : 'اضافه' #").Filterable(false).Width(100);
+        columns.Bound(q => q.DateStr).Filterable(false).Width(100);
+        columns.Bound(q => q.Description).Filterable(false).Width(200);
+
+        columns.Bound(q => q.AccountingDocStatus).ClientTemplate("#= AccountingDocStatus == 0 ? 'صادر نشده' : 'صادر شده' #").Width(150);
+        columns.Template(t => { }).ClientTemplate("<a class='k-button k-button-icontext #= AccountingDocStatus == 1 ? 'hidden' : '' #' href='/SettlementsAccountingDeductionDeals/Index/#= ID #'><span class=''></span>ثبت سند حسابداری</a>").Width(100).Title("ثبت سند حسابداری");
+    })
+    .ToolBar(toolbar => toolbar.Custom().Name("AddSDD").Text("<span class='k-icon k-add'></span>افزودن").HtmlAttributes(new { id = "AddSDD", onclick = "AddSDD()", href = "javascript:void(0)" }))
+    .Pageable(pager => pager.PageSizes(new int[] { 12 }).Refresh(true).Messages(msg =>
+            {
+                msg.Display("نمایش  {1}-{0}  از  {2}");
+                msg.Empty("خالی");
+                msg.First("اول");
+                msg.ItemsPerPage("تعداد آیتم ها در هر صفحه");
+                msg.Last("آخر");
+                msg.MorePages("بیشتر");
+                msg.Next("بعدی");
+                msg.Of("از");
+                msg.Page("صفحه");
+                msg.Previous("قبلی");
+                msg.Refresh("بارگزاری");
+            }))
+           .Filterable(filter => filter.Messages(msg =>
+           {
+               msg.And("و");
+               msg.Cancel("انصراف");
+               msg.Clear("حذف");
+               msg.Filter("فیلتر");
+               msg.Info("نمایش نتیجه با مقادیر زیر :");
+               msg.Or("یا");
+               msg.SelectValue("انتخاب");
+               msg.IsFalse("نباشد");
+               msg.IsTrue("باشد");
+               msg.Value("مقدار");
+               msg.Operator("عملوند");
+           }).Operators(msg =>
+           {
+               msg.ForString(p =>
+               {
+                   p.Contains("شامل شود");
+                   p.DoesNotContain("شامل نشود");
+                   p.EndsWith("تمام شود با");
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+                   p.StartsWith("شروع شود با");
+               });
+               msg.ForNumber(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForDate(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsGreaterThan("بزرگتر باشد از");
+                   p.IsGreaterThanOrEqualTo("بزرگتر مساوی باشد با");
+                   p.IsLessThan("کوچکتر باشد از");
+                   p.IsLessThanOrEqualTo("کوچکتر مساوی باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+               msg.ForEnums(p =>
+               {
+                   p.IsEqualTo("برابر باشد با");
+                   p.IsNotEqualTo("برابر نباشد با");
+               });
+           }).Mode(GridFilterMode.Row))
+
+)
+
+<div id="DivForm_SDD" class="row hidden k-rtl">
+    @(Html.Kendo().Window()
+        .Name("window_SDD")
+        .Title("")
+        .Draggable()
+        .Position(q => q.Top(100).Left(200))
+        .Width(600)
+        .Actions(actions => actions.Close())
+        .Content(@<text>
+        <input type="hidden" id="hidMode_SDD" value="I" />
+        <input type="hidden" id="hidID_SDD" value="" />
+        <div class="col-md-11 k-rtl">
+            <div class="form-group">
+                @Html.Label("", "عنوان", new { @class = "required col-md-3" })
+                @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .OptionLabel("انتخاب عنوان")
+                        .DataTextField("Title")
+                        .DataValueField("ID")
+                        .Name("DeducationDealID_SDD")
+                        .AutoBind(false)
+                        .Events(e => e.Change("DeducationDealID_SDD_Change"))
+                        .DataSource(source =>
+                        {
+                            source.Read(read =>
+                            {
+                                read.Action("GetList2", "DeducationDeal").Data("DeducationDealID_SDD_Data");
+                            });
+                        })
+                )
+                <a class="k-link" href="javascript:void(0)" title="بارگزاری" onclick="ReloadDDL('DeducationDealID_SDD')"><span class="k-icon k-i-refresh">بارگزاری</span></a>
+                <a href="/DeducationDeal" target="_blank">ثبت کسورات</a>
+                <script>
+                        function DeducationDealID_SDD_Data() {
+                            return {
+                                PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value
+                            };
+                        }
+                </script>
+            </div>
+
+            <div class="form-group">
+                @Html.Label("", "جمع پرداختی", new { @class = "control-label col-md-3", style = "" })
+                @Html.Kendo().NumericTextBox().Name("PaidTotalPrice_SDD").Format("n0").HtmlAttributes(new { style = "" })
+            </div>
+
+            <div class="form-group">
+                @Html.Label("", "مبلغ تسویه", new { @class = "required control-label col-md-3", style = "" })
+                @Html.Kendo().NumericTextBox().Name("SettlementsPrice_SDD").Format("n0").HtmlAttributes(new { style = "" })
+            </div>
+
+            <div class="form-group">
+                @Html.Label("", "نوع", new { @class = "required control-label col-md-3", style = "" })
+                @(Html.Kendo().DropDownList()
+                        .HtmlAttributes(new { @class = "", style = "" })
+                        .Name("MustTakeFromPersonnel_SDD")
+                        .BindTo(new List<SelectListItem>() {
+                            new SelectListItem() { Text = "کسر", Value = "True", Selected = true },
+                            new SelectListItem() { Text = "اضافه", Value = "False" }
+                        })
+                )
+            </div>
+
+            <div class="form-group">
+                @Html.Label("", "تاریخ", new { @class = "required control-label col-md-3", style = "" })
+                @Html.Kendo().DatePicker().Name("DateStr_SDD").Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+            </div>
+
+            <div class="form-group">
+                @Html.Label("", "توضیحات", new { @class = "control-label col-md-3", style = "" })
+                @Html.Kendo().TextBox().Name("Description_SDD").HtmlAttributes(new { @class = "Status" })
+            </div>
+
+            <div class="text-center">
+                <hr />
+                <a class="k-button k-button-icontext k-primary k-grid-update" href="javascript:void(0)" onclick="Save_SDD()"><span class="k-icon k-update"></span>ثبت</a>
+                <a class="k-button k-button-icontext k-grid-cancel" href="javascript:void(0)" onclick="CloseForm_SDD()"><span class="k-icon k-cancel"></span>انصراف</a>
+            </div>
+        </div>
+        <br />
+        </text>)
+    )
+</div>
+
+
+<div id="modalWindow_SDD" class="k-rtl" style="direction: rtl; display: none">
+    <h4>آیا با حذف موافق هستید؟</h4>
+    <button id="yes" class="k-button" style="width: 80px" onclick="DeleteRow_SDD()">بله</button>
+    &nbsp;&nbsp;
+    <button id="no" class="k-button" style="width: 80px; color: red" onclick="CloseDeleteWindow_SDD()">خیر</button>
+    <input type="hidden" id="hidIDForDelete_SDD" />
+</div>
+
+<script>
+    var grdSDD_GridRowNumber = 1;
+
+    function grdSDD_OnDataBound(e) {
+        grdSDD_GridRowNumber = 1;
+    }
+
+    function grdSDD_renderNumber(data) {
+        return grdSDD_GridRowNumber++;
+    }
+
+    function grdSDD_OnRequestEnd(e) {
+        if (e.type === "create" || e.type === "destroy" || e.type === "update") {
+            grdSDD_DataBind();
+        }
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#hidIDForDelete_SDD").val("");
+    });
+
+    function CloseDeleteWindow_SDD() {
+        $("#hidIDForDelete_SDD").val("");
+        var wnd = $("#modalWindow_SDD").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+    }
+
+    function DeleteRow_SDD() {
+        var jqxhr = $.ajax({
+            url: "/SettlementsDeductionDeals/Destroy/" + $("#hidIDForDelete_SDD").val(),
+            type: 'POST'
+        }).always(function (result) {
+            CloseDeleteWindow_SDD();
+            grdSDD_DataBind();
+            $("#AjaxResult").html(result.responseText);
+        });
+    }
+
+    function ShowDeleteWindow_SDD(ID) {
+        $("#hidIDForDelete_SDD").val(ID);
+        var wnd = $("#modalWindow_SDD").kendoWindow({ title: "حذف", modal: true, visible: false, resizable: false, width: 300, }).data("kendoWindow");
+        wnd.close();
+        wnd.center().open();
+    }
+</script>
+
+<script>
+    function grdSDD_Data() {
+        return {
+            PersonnelID: $("#PersonnelID").data("kendoDropDownList").dataItem().Value,
+            Year: $("#Year").data("kendoDropDownList").value(),
+            Month: $("#Month").data("kendoDropDownList").value()
+        }
+    }
+
+    function grdSDD_DataBind() {
+        var grdSDD = $('#grdSDD').data('kendoGrid');
+        grdSDD.dataSource.read();
+    }
+</script>
+
+<script>
+
+    function DeducationDealID_SDD_Change() {
+
+        var ID = $("#DeducationDealID_SDD").data("kendoDropDownList").value();
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+
+        $.ajax({
+            url: "/SettlementsDeductionDeals/GetPrice/" + ID + "?PersonnelID=" + PersonnelID,
+            type: 'POST'
+        }).always(function (result) {
+            var price = result;
+            var PaidTotalPrice_SDD = $("#PaidTotalPrice_SDD").data("kendoNumericTextBox");
+            PaidTotalPrice_SDD.value(price);
+            PaidTotalPrice_SDD.enable(false);
+        });
+    }
+
+</script>
+
+<script>
+    function CloseForm_SDD() {
+        $("#window_SDD").data("kendoWindow").close();
+        $("#DivForm_SDD").addClass("hidden");
+    }
+
+    function OpenForm_SDD() {
+        $("#DivForm_SDD").removeClass("hidden");
+        $("#window_SDD").data("kendoWindow").center();
+        $("#window_SDD").data("kendoWindow").open();
+    }
+
+    function AddSDD() {
+        if (!ValidatePYM())
+            return;
+
+        $("#hidMode_SDD").val("I");
+
+        $("#DateStr_SDD").val("");
+        $("#Description_SDD").val("");
+
+        var SettlementsPrice_SDD = $("#SettlementsPrice_SDD").data("kendoNumericTextBox");
+        SettlementsPrice_SDD.value(0);
+
+        var PaidTotalPrice_SDD = $("#PaidTotalPrice_SDD").data("kendoNumericTextBox");
+        PaidTotalPrice_SDD.value(0);
+        PaidTotalPrice_SDD.enable(false);
+
+        var DeducationDealID_SDD = $("#DeducationDealID_SDD").data("kendoDropDownList");
+        DeducationDealID_SDD.value("");
+
+        var MustTakeFromPersonnel_SDD = $("#DeducationDealID_SDD").data("kendoDropDownList");
+        MustTakeFromPersonnel_SDD.value("True");
+
+        OpenForm_SDD();
+    }
+
+    function Update_SDD(e) {
+        e.preventDefault();
+        var grid = $("#grdSDD").data("kendoGrid");
+        var row = $(e.currentTarget).closest("tr");
+        var dataItem = grid.dataItem(row);
+
+        $("#hidID_SDD").val(dataItem.ID);
+        $("#hidMode_SDD").val("U");
+
+        $("#DateStr_SDD").val(dataItem.DateStr);
+        $("#Description_SDD").val(dataItem.Description);
+
+        var PaidTotalPrice_SDD = $("#PaidTotalPrice_SDD").data("kendoNumericTextBox");
+        PaidTotalPrice_SDD.value(dataItem.PaidTotalPrice);
+        PaidTotalPrice_SDD.enable(false);
+
+        var SettlementsPrice_SDD = $("#SettlementsPrice_SDD").data("kendoNumericTextBox");
+        SettlementsPrice_SDD.value(dataItem.SettlementsPrice);
+
+        $("#DeducationDealID_SDD").data("kendoDropDownList").value(dataItem.DeducationDealID);
+
+        var MustTakeFromPersonnel_SDD = $("#MustTakeFromPersonnel_SDD").data("kendoDropDownList");
+        if (dataItem.MustTakeFromPersonnel == true)
+            MustTakeFromPersonnel_SDD.value("True");
+        else
+            MustTakeFromPersonnel_SDD.value("False");
+
+        OpenForm_SDD();
+    }
+
+    function Save_SDD() {
+        $.noty.closeAll();
+        var Mode = $("#hidMode_SDD").val();
+        var IsValid = true;
+
+        var DateStr = $("#DateStr_SDD").val();
+        var Description = $("#Description_SDD").val();
+
+        var PaidTotalPrice_SDD = $("#PaidTotalPrice_SDD").data("kendoNumericTextBox");
+        var PaidTotalPrice = PaidTotalPrice_SDD.value();
+
+        var SettlementsPrice_SDD = $("#SettlementsPrice_SDD").data("kendoNumericTextBox");
+        var SettlementsPrice = SettlementsPrice_SDD.value();
+
+        var DeducationDealID_SDD = $("#DeducationDealID_SDD").data("kendoDropDownList");
+        var DeducationDealID = DeducationDealID_SDD.value();
+
+        var MustTakeFromPersonnel_SDD = $("#MustTakeFromPersonnel_SDD").data("kendoDropDownList");
+        var MustTakeFromPersonnel = MustTakeFromPersonnel_SDD.value();
+
+        var PersonnelID = $("#PersonnelID").data("kendoDropDownList").value();
+        var Year = $("#Year").data("kendoDropDownList").value();
+        var Month = $("#Month").data("kendoDropDownList").value();
+
+        if (DateStr === "") {
+            noty({ text: "تاریخ را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (SettlementsPrice === "" || SettlementsPrice == null) {
+            noty({ text: "مبلغ تسویه را وارد کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (DeducationDealID === "") {
+            noty({ text: "عنوان را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (MustTakeFromPersonnel === "") {
+            noty({ text: "نوع را انتخاب کنید", type: "warning", layout: "center", dismissQueue: true, modal: false });
+            IsValid = false;
+        }
+
+        if (IsValid && Mode == "I") {
+
+            var Row = {
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "DateStr": DateStr,
+                "PaidTotalPrice": PaidTotalPrice,
+                "SettlementsPrice": SettlementsPrice,
+                "DeducationDealID": DeducationDealID,
+                "MustTakeFromPersonnel": MustTakeFromPersonnel
+            };
+
+            $("#AjaxResult").load("/SettlementsDeductionDeals/Create", Row, function (response, status, xhr) { grdSDD_DataBind(); CloseForm_SDD(); });
+
+        }
+        else if (IsValid && Mode == "U") {
+            var ID = parseInt($("#hidID_SDD").val());
+
+            var Row = {
+                "ID": ID,
+                "PersonnelID": PersonnelID,
+                "Year": Year,
+                "Month": Month,
+                "Description": Description,
+                "DateStr": DateStr,
+                "PaidTotalPrice": PaidTotalPrice,
+                "SettlementsPrice": SettlementsPrice,
+                "DeducationDealID": DeducationDealID,
+                "MustTakeFromPersonnel": MustTakeFromPersonnel
+            };
+
+            $("#AjaxResult").load("/SettlementsDeductionDeals/Update", Row, function (response, status, xhr) { grdSDD_DataBind(); CloseForm_SDD(); });
+
+        }
+
+
+    }
+</script>
+
+
+

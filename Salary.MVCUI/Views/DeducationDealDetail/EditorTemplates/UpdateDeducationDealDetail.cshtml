@@ -1,0 +1,22 @@
+﻿@model Salary.Model.DeducationDealDetail
+
+@Html.HiddenFor(q => q.ID)
+
+
+<div class="form-group">
+    @Html.LabelFor(q => q.InstallmentNumber, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.InstallmentNumber).Min(0).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.InstallmentNumber)
+
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.Amount, new { @class = "required control-label col-sm-3" })
+    @Html.Kendo().NumericTextBoxFor(q => q.Amount).Min(0).Format("n0").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Amount)
+
+</div>
+<div class="form-group">
+    @Html.LabelFor(q => q.Date, new { @class = "required control-label col-md-3" })
+    @Html.Kendo().DatePickerFor(q => q.Date).Format("yyyy/MM/dd").HtmlAttributes(new { style = "" })
+    @Html.ValidationMessageFor(q => q.Date)
+</div>
