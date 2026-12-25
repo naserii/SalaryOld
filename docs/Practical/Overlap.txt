@@ -1,0 +1,6 @@
+IF ((SELECT COUNT (DISTINCT a.StaffCarId) FROM pub.StaffCars  AS a
+						WHERE (@PlatePart1 Like a.PlatePart1 AND @PlatePart2=a.PlatePart2 AND @PlatePart3=a.PlatePart3 AND @PlatePart4=a.PlatePart4)
+						AND ((cast(a.FromTime AS time)  BETWEEN cast(@FromTime AS time)AND cast(@ToTime AS time))
+						OR (cast(a.ToTime AS time) BETWEEN cast(@FromTime AS time) AND cast(@ToTime AS time))
+						OR (cast(a.FromTime AS time) < cast(@FromTime AS time) AND cast(a.ToTime AS time) > cast(@ToTime AS time))))
+						=0)
